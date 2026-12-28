@@ -1,0 +1,45 @@
+---
+title: "WhatsApp dejó de responder a las cinco de la tarde"
+summary: "Veinte minutos de caída en la hora más ocupada de una clínica, y lo que cambié después."
+---
+
+Viernes, cinco de la tarde. En una clínica es la hora de más movimiento: la gente sale del trabajo, confirma citas, pregunta precios, reprograma. A esa hora la API de WhatsApp empezó a devolver errores 503. Duró veinte minutos.
+
+La recepcionista no se enteró. Los pacientes pensaron que alguien les respondería más tarde. Y el sistema perdió cada mensaje de esos veinte minutos sin decir nada. La clínica perdió al menos tres clientes esa tarde.
+
+Me enteré por una captura de pantalla. Un paciente había escrito «hola», después «¿siguen atendiendo?», después «¿hola?» y al final un solo signo de interrogación. Entre el primero y el último habían pasado dieciocho minutos.
+
+<Outage />
+
+## Enviar es barato
+
+Mandar una solicitud cuesta casi nada. Lo caro es todo lo que queda a medias cuando falla. Un paciente esperando en mitad de una reserva. Un segundo mensaje que llega antes que el primero. Un bloqueo en Redis que nadie libera. Una sola conexión cortada se convertía en varios problemas distintos, y cada uno aparecía en otro lugar.
+
+Hasta ese viernes yo trataba esas caídas como excepciones: algo raro que atrapas con un `try/catch`. Pero atrapar un error no responde qué hace el sistema después.<Note>Un avión con alarma de falla de motor y un avión con un procedimiento para esa falla son dos aviones muy distintos.</Note>
+
+En los noventa, en Sun Microsystems, L. Peter Deutsch hizo una lista de las cosas falsas que todos damos por ciertas al programar sistemas conectados. La primera es la más corta: la red es confiable.<Note>Se conocen como las falacias de la computación distribuida. Hoy son ocho.</Note> Lo curioso es que nadie la defendería en voz alta. Pregúntale a cualquiera si la red falla y te dirá que claro. Después mira su código.
+
+## Insistir, y saber cuándo dejar de hacerlo
+
+Lo primero fue reintentar con paciencia. Si el servicio está saturado, volver a llamar de inmediato lo empeora. Así que cada intento espera el doble que el anterior, más un poco de azar para que no vuelvan todos juntos.
+
+```typescript
+const jitter = Math.random() * 100;
+const delay = baseDelayMs * Math.pow(2, attempt) + jitter;
+```
+
+Lo segundo fue aceptar que a veces no va a volver pronto. Después de cinco fallas seguidas dejo de llamar treinta segundos y luego hago una sola prueba. Si responde, sigo. Si no, espero otra vez. A eso se le llama circuit breaker, por el interruptor que salta en tu casa antes de que se queme el cable.
+
+Lo tercero fue guardar lo que llega. La cola conserva los mensajes, y los que agotan sus intentos quedan aparte para que una persona los revise.
+
+Lo del azar parece un detalle y no lo es. Imagina que se va la luz en un edificio y vuelve. Si todas las refrigeradoras, los ascensores y los aires acondicionados arrancan en el mismo segundo, la luz se va otra vez. Mil clientes esperando exactamente dos segundos hacen lo mismo con un servidor que acaba de levantarse.
+
+## Qué ve la persona del otro lado
+
+Cuando todo falla, alguien igual está mirando una pantalla. Para cada servicio externo definí qué recibe esa persona.
+
+- Si se cae el **calendario**, la reserva sigue y la clínica recibe un aviso por Telegram. La cita vive en la base de datos y el calendario es una copia.
+- Si se cae **WhatsApp**, los mensajes esperan en la cola.
+- Si el **modelo** tarda demasiado, el paciente recibe un «lo estoy revisando», y la conversación vuelve al último punto seguro.
+
+Todo eso terminó en una función de quince líneas. Escribirla fue fácil. Lo difícil es acordarse de usarla en la siguiente integración, un viernes, con apuro.

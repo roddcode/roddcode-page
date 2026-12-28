@@ -1,0 +1,249 @@
+---
+import CopyIcon from "./CopyIcon.astro";
+import Peek from "./Peek.astro";
+import Range from "./Range.astro";
+import "../styles/home.css";
+import { getPages } from "../data/pages";
+import { cvFor, SITE } from "../data/site";
+import Site from "../layouts/Site.astro";
+import { localizedPath, type Locale } from "../lib/i18n";
+import { articles } from "../lib/writing";
+import Glyph from "./work/Glyph.astro";
+import FareBar from "./work/FareBar.astro";
+import OrdersTable from "./work/OrdersTable.astro";
+import SoffiaDemo from "./work/SoffiaDemo.astro";
+
+// Hand-picked, not the latest: three technical and three personal, in turns. The full list lives in /writing.
+const PICKS = [
+  "two-patients-one-slot",
+  "musashi-plants-rice",
+  "ndc-payment-and-cancellation",
+  "domain-context-before-production-access",
+  "postgres-commit-rollback",
+  "ai-answers-too-well",
+];
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getPages(locale);
+const writing = localizedPath(locale, "/writing");
+const all = await articles(locale);
+const posts = PICKS.map((id) => all.find((p) => p.entry.id === id)!);
+const demos: Record<string, typeof FareBar> = {
+  soffia: SoffiaDemo,
+  ndc: FareBar,
+  meteor: OrdersTable,
+};
+const out = { target: "_blank", rel: "noopener" };
+const star = { class: "star", "aria-label": t.star };
+---
+
+<Site
+  title={t.meta.title}
+  description={t.meta.description}
+  locale={locale}
+  routePath="/"
+  live
+>
+  <Fragment slot="behind">
+    <button type="button" class="starfield" aria-label={t.live.sky.night}>
+      <canvas aria-hidden="true"></canvas></button
+    >
+    <button id="pause" type="button" aria-label={t.live.sky.pauseLong}
+      ><svg aria-hidden="true" viewBox="0 0 16 16"
+        ><path d="M5 3v10M11 3v10"></path><path d="M5 3l8 5-8 5Z"></path></svg
+      ></button
+    >
+    <button class="star first" aria-label={t.star}></button>
+  </Fragment>
+
+  <main id="content" class="wrap home">
+    <div class="hero">
+      <h1><b>{SITE.author}</b> <span>Backend & AI Engineer</span></h1>
+      <p class="hello">
+        {
+          t.hello.map((part) =>
+            typeof part === "string" ? (
+              part
+            ) : (
+              <a
+                href={localizedPath(locale, `/work/${part[1]}`)}
+                data-peek={part[1]}
+              >
+                {part[0]}
+              </a>
+            ),
+          )
+        }
+      </p>
+      <p class="acts">
+        <a class="btn solid" href={cvFor(locale)} {...out}>{t.cv}</a>
+        <a class="btn" href={`mailto:${SITE.email}`}>{t.write}</a>
+        <span class="ways">
+          <a class="go" href={SITE.github} {...out}>GitHub</a>
+          <a class="go" href={SITE.linkedin} {...out}>LinkedIn</a>
+        </span>
+      </p>
+      <p class="facts">{t.stack}</p>
+      <Peek list={t.projects.list} />
+    </div>
+
+    <section id="work">
+      <button {...star} style="right: 2%; top: 24px"></button>
+      <h2>{t.projects.title}</h2>
+      {
+        t.projects.list.map((p, i) => {
+          const Demo = demos[p.slug];
+          return (
+            <article class="project">
+              {i === 1 && <button class="star beside" aria-label={t.star} />}
+              <div class="about">
+                <h3>
+                  <a href={localizedPath(locale, `/work/${p.slug}`)}>
+                    {p.name}
+                  </a>
+                </h3>
+                <p class="role">{p.role}</p>
+                <p>{p.what}</p>
+                <p>{p.did}</p>
+                <p class="result">
+                  <strong class="px">{p.result[0]}</strong>
+                  {p.result[1]}
+                </p>
+                <a class="go" href={localizedPath(locale, `/work/${p.slug}`)}>
+                  {t.read}
+                  <span class="sr">: {p.name}</span>
+                </a>
+              </div>
+              <div class="artifact">
+                <Demo compact />
+              </div>
+            </article>
+          );
+        })
+      }
+      <p class="all">
+        <a class="btn" href={localizedPath(locale, "/work")}>{t.all}</a>
+      </p>
+    </section>
+
+    <section class="split" id="experience">
+      <button {...star} style="left: 14%; bottom: -30px"></button>
+      <h2>{t.jobs.title}</h2>
+      <div>
+        <ul class="jobs">
+          {
+            t.jobs.list.map(([where, role, when]) => (
+              <li>
+                <>
+                  <b>{where}</b>
+                  <span>{role}</span>
+                  <time>{when}</time>
+                </>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="after">{t.jobs.body}</p>
+      </div>
+    </section>
+
+    <section class="split" id="writing">
+      <button {...star} style="right: 1%; top: -30px"></button>
+      <div>
+        <h2>{t.writing.title}</h2>
+        <Glyph of={posts[0].entry.id} drive="play" class="preview" />
+      </div>
+      <div>
+        <div class="posts trail">
+          {
+            posts.map(({ entry, date, displayDate }) => (
+              <a
+                data-row
+                data-drawing={entry.id}
+                href={`${writing}/${entry.id}`}
+              >
+                <>
+                  <h3>{entry.data.title}</h3>
+                  <time datetime={date.toISOString()}>{displayDate}</time>
+                </>
+              </a>
+            ))
+          }
+        </div>
+        <p class="after"><a class="go" href={writing}>{t.writing.all}</a></p>
+      </div>
+    </section>
+
+    <section class="split" id="open-source">
+      <span class="sr" id="said" role="status"></span>
+      <h2>{t.code.title}</h2>
+      <ul class="packs">
+        {
+          t.code.list.map(([name, body, pkg]) => (
+            <li>
+              <h3>
+                <a class="go" href={`${SITE.github}/${name}`} {...out}>
+                  {name}
+                </a>
+              </h3>
+              <p>{body}</p>
+              <button class="copy" type="button">
+                <span>npm i {pkg}</span>
+                <CopyIcon />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <canvas aria-hidden="true"></canvas>
+    <canvas class="sky" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="secret" hidden tabindex="-1">
+        <h2>{t.secret.title}</h2>
+        <div class="matrix" aria-hidden="true"></div>
+        <Range min="0" max="16" value="6" aria-label={t.secret.lamp} />
+        <p>{t.secret.name}</p>
+        <p>{t.secret.body}</p>
+        <p>{t.secret.tip}</p>
+      </div>
+      <h2 id="lima">
+        {t.end.time[0]}{" "}<time class="px" id="clock">00:00</time>{
+          t.end.time[1]
+        }
+      </h2>
+      <p class="mood" id="mood"></p>
+      <p class="bye">{t.end.body}</p>
+      <p class="acts">
+        <span class="mail">
+          <a class="btn solid" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <button
+            class="btn solid copy"
+            type="button"
+            data-copy={SITE.email}
+            aria-label={t.end.copy}><CopyIcon /></button
+          >
+        </span>
+        <span class="ways">
+          <a class="go" href={cvFor(locale)} {...out}>CV</a>
+          <a class="go" href={SITE.linkedin} {...out}>LinkedIn</a>
+          <a class="go" href={SITE.github} {...out}>GitHub</a>
+        </span>
+      </p>
+      <p class="legal-links">
+        <a href={localizedPath(locale, "/privacy")}>{t.legal[0]}</a>
+        <a href={localizedPath(locale, "/security")}>{t.legal[1]}</a>
+      </p>
+    </div>
+  </footer>
+  <script>
+    import "../scripts/home.js";
+  </script>
+</Site>

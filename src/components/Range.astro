@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from "astro/types";
+// A native range input over a track drawn with the site's matrix: the dots get
+// denser to the right, and those under the value light up.
+type Props = HTMLAttributes<"input">;
+---
+
+<span class="dial">
+  <canvas aria-hidden="true"></canvas>
+  <input type="range" {...Astro.props} />
+</span>
+<script>
+  import "../scripts/range.js";
+</script>

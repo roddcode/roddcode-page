@@ -1,0 +1,34 @@
+---
+title: "Dieciséis desconocidos en la página de inicio de sesión"
+summary: "Un token en localStorage y dieciséis scripts de terceros que podían leerlo."
+---
+
+Un cliente me pidió revisar su aplicación Next.js. Ingresos, perfiles, historial de pagos. Abrí las herramientas del navegador, fui a Local Storage y ahí estaba el token de acceso, en texto plano.
+
+Después abrí la pestaña de red y filtré por scripts. En la página de inicio de sesión corrían dieciséis de terceros: analítica, chat, pruebas A/B, grabación de sesiones. Cualquiera de ellos podía leer ese token con una línea. Y la aplicación no habría tenido manera de notarlo.
+
+El cliente estaba en la llamada, viendo mi pantalla. Le fui preguntando qué era cada uno. Reconoció cuatro. Del quinto dijo que lo había pedido marketing para una campaña, y se quedó pensando. La campaña había terminado el año anterior. El script seguía entrando a la página de inicio de sesión todos los días, como alguien que renunció y nunca devolvió la llave.
+
+Cuando llegamos al dieciséis ya nadie hacía bromas.
+
+## Quién vive en tu página
+
+Es fácil pensar que el JavaScript de tu página es tuyo. En realidad es un edificio. Está tu código, están los scripts que pidió marketing y están los paquetes de npm con sus propios paquetes adentro. `localStorage` es una mesa en el pasillo: lo que dejes ahí lo ve todo el que pase.
+
+Suele pasar sin que nadie se descuide. Alguien necesita guardar un token y `localStorage` tiene la función más corta. Los scripts llegan después, de a uno, cada uno con una buena razón.
+
+## Veintidós líneas
+
+En 2018 alguien logró modificar uno de los scripts que cargaba la web de British Airways. Agregó veintidós líneas. Esperaban a que el cliente terminara de escribir los datos de su tarjeta y los mandaban a otro servidor.<Note>El conteo es de RiskIQ, que analizó el ataque. El regulador británico multó a la aerolínea con 20 millones de libras.</Note> La compra se completaba. El pasajero recibía su boleto. Durante unas dos semanas nadie notó nada, porque no había nada que notar: la página funcionaba perfecto.
+
+Es lo que más me inquieta de esta clase de problema. Estamos entrenados para buscar lo que se rompe. Una pantalla en blanco, un error en rojo, un cliente que llama enojado. Un script que solo lee no rompe nada. Es un vecino muy educado que saluda en el pasillo y se sabe de memoria tu correspondencia.
+
+## Una caja que el navegador no abre
+
+Pasé el token a una cookie `HttpOnly`. El navegador la guarda y la envía en cada solicitud, pero ningún script puede leerla. No depende de que yo configure bien algo más: lo impone el navegador.<Note>Un script malicioso todavía puede hacer solicitudes con la sesión abierta. Por eso el servidor sigue revisando qué puede hacer cada usuario.</Note>
+
+El servidor lee la sesión, decide qué puede ver esa persona y devuelve la página ya armada. Cuando el acceso vence, lo renueva antes de que la página cargue. Quien la usa no se entera. El cambio completo tomó un par de días, y casi todo ese tiempo se fue en encontrar los lugares donde el código daba por hecho que podía leer el token. Había más de los que el equipo creía.
+
+## Cuéntalos
+
+Haz la prueba con tu aplicación. Abre la pestaña de red en la página más delicada, filtra por scripts y cuenta cuántos desconocidos hay. Es un número que casi nadie en el equipo sabe de memoria.

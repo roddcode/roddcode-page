@@ -1,0 +1,10 @@
+/* The image pipeline fixture. Not part of the design. */
+body {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+}
+.pixel-fixture {
+  image-rendering: pixelated;
+}

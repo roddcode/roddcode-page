@@ -1,0 +1,85 @@
+---
+title: "I stopped asking the AI to decide"
+date: "2026-07-14"
+summary: "The model understands “tomorrow at ten”. Between that sentence and an appointment there is a write that can still fail."
+themes: [ai, architecture, deterministic, production]
+kind: note
+---
+
+A patient asked for an appointment. The model, eager to help, started confirming: name, service, time. It never checked whether that person was already registered. The booking ended up under the name of someone who didn't exist in the database.
+
+I found out because the receptionist looked up the name to call him and nobody came up. “So who is this?”, she wrote, with a screenshot of the chat. The conversation was flawless. It had even wished him a nice weekend.
+
+The first thing anyone tries is fixing the prompt. “Before confirming, verify the identity.” It helps. But an instruction is a request, and the model sometimes finds a very polite way of ignoring you.
+
+## Two different jobs
+
+What helped was separating two things I had mixed together. Understanding a person who writes “actually, next Tuesday” is one job. Deciding whether that Tuesday is free is another. The model is very good at the first and has no way of knowing the second.
+
+So now the model talks and proposes. The application checks whether booking makes sense at that point in the conversation. And the database has the last word on what was saved.
+
+<BookingGate />
+
+Think of someone writing “tomorrow at ten” at half past midnight. Which day is tomorrow? For the database the day has already changed. For the person, who hasn't gone to bed yet, tomorrow is a few hours away. Anyone who answers phones gets it without thinking, and the model can also ask “do you mean today, Friday?”.
+
+Now turn it around. Two people ask for ten o'clock at the same moment. No amount of understanding helps there. There is nothing to interpret: there is a single place, and somebody has to keep count.<Note>Keeping it without mistakes takes a piece of its own: [Two patients, one hour](/en/writing/two-patients-one-slot).</Note>
+
+## A sentence has no boxes
+
+With the identity sorted out, another gap appeared, and it was harder to see. Another patient got his confirmation: name, service, Friday at ten. And the booking was not saved.
+
+I read that message three times. I was looking for a wrong time, a swapped name, something. In the end I read it out loud, as if I were the patient, and when I got to the full stop it came out by itself: “with whom?”.
+
+The doctor was missing. In the tool's arguments `doctorId` was `null`. The prompt never said it was required, so the model did what it does when something is missing: it carried on. The database didn't.
+
+A paper form shows you what is missing. There is an empty box, and you can see the blank from across the room. A sentence has no boxes. “Your appointment is on Friday at ten” sounds complete, and to notice the absence you have to know beforehand that a doctor belonged there. Models write sentences. That is their talent, and it is why their mistakes are hard to see: they leave no gaps.
+
+Now the tool declares its boxes. If one arrives empty, the call is rejected before my function runs.
+
+```typescript
+const bookAppointment = tool({
+  description: "Book a confirmed appointment slot",
+  inputSchema: z.object({
+    patientId: z.string().uuid(),
+    doctorId: z.string().uuid(),
+    serviceId: z.string().uuid(),
+    startTime: z.string().datetime({ offset: true }),
+  }),
+  execute: createAppointment,
+});
+```
+
+The rejection says which field is missing, and the agent turns it into a question anyone understands: “which doctor would you like to see?”. The patient never finds out there was an error. To them it was just the next question.
+
+## Reading again before writing
+
+While the identity is being checked, the model doesn't even receive the booking tool. That is calmer than forbidding it: the prompt has no function left to argue about.
+
+That doesn't lock it either. The provider can return a call nobody offered, and two messages from the same conversation can arrive almost together. So every tool reads the state again before writing.
+
+```sql
+SELECT current_state
+FROM conversations
+WHERE id = p_conversation_id
+FOR UPDATE;
+```
+
+With that line the second message waits and works with what the first one left.
+
+## What I don't even ask it
+
+There are messages I don't want it to interpret at all. A medical emergency goes straight to a person, because the model takes about eight seconds and that is too long. A minor's booking stops until a guardian confirms. Automated messages from other bots are dropped.
+
+None of those decisions needs intelligence. It needs someone to have made it beforehand, calmly, and it needs to hold the same on a Tuesday at noon as on a Sunday at three in the morning.
+
+## Who answers when it goes wrong
+
+It took me a while to see that all of this was less about accuracy than about responsibility.
+
+Imagine the model is always right. A thousand bookings, a thousand hits. One day the clinic asks why a patient had an appointment with a doctor who was on holiday. If the model decided, all I can say is that it seemed fine to it. I can ask it again and it will give me a convincing explanation, written on the spot, about something it doesn't remember doing.
+
+If a rule decided, I go and look for it. It is written down, it has a date and it has an author. I can read it out loud to the clinic, and they can tell me it is wrong. That is what I don't want to give away: a decision nobody can argue with afterwards.
+
+It almost always takes me five minutes to find it. And I can explain to the receptionist who that patient was without using the word “hallucination”.
+
+The model kept the job it does better than any code of mine: understanding what someone meant at eleven at night, with typos and no context.

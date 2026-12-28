@@ -1,0 +1,203 @@
+---
+import "@fontsource-variable/host-grotesk/index.css";
+import "@fontsource/departure-mono/latin-400.css";
+import "../styles/site.css";
+import PixelIcon from "../components/PixelIcon.astro";
+import { getPages } from "../data/pages";
+import { cvFor, SITE } from "../data/site";
+import { factsFor } from "../lib/facts";
+import {
+  alternateUrls,
+  canonicalUrl,
+  localizedPath,
+  type Locale,
+} from "../lib/i18n";
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  /** Path without the language prefix, for example "/work". */
+  routePath: string;
+  live?: boolean;
+  /** The page has a plain copy at the same address plus ".md". */
+  markdown?: boolean;
+  /** The page that answers for addresses that do not exist. */
+  missing?: boolean;
+  /** Set on articles. */
+  published?: Date;
+}
+
+const {
+  title,
+  description,
+  locale,
+  routePath,
+  live = false,
+  markdown = false,
+  missing = false,
+  published,
+} = Astro.props;
+const copy = getPages(locale);
+const other: Locale = locale === "es" ? "en" : "es";
+const canonical = canonicalUrl(locale, routePath);
+const alternates = alternateUrls(routePath);
+const home = localizedPath(locale, "/");
+const work = localizedPath(locale, "/work");
+const inWork = routePath.startsWith("/work");
+const picture = `${SITE.url}/social${localizedPath(locale, routePath === "/" ? "/index" : routePath)}.png`;
+const facts = factsFor({
+  locale,
+  routePath,
+  title,
+  description,
+  picture,
+  published,
+  section: inWork ? copy.nav.work : copy.nav.writing,
+});
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link
+      rel="icon"
+      href="/icon-night.svg"
+      type="image/svg+xml"
+      id="tab-icon"
+    />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#131118" />
+    {!missing && <meta name="robots" content="max-image-preview:large" />}
+    {
+      missing && (
+        <>
+          <meta name="robots" content="noindex" />
+          <script is:inline>
+            if (/^\/en(\/|$)/.test(location.pathname))
+            document.documentElement.lang = "en";
+          </script>
+        </>
+      )
+    }
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={alternates.es} />
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="x-default" href={alternates["x-default"]} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="roddcode"
+      href={locale === "es" ? "/feed-es.xml" : "/feed.xml"}
+    />
+    {
+      markdown && (
+        <link rel="alternate" type="text/markdown" href={`${canonical}.md`} />
+      )
+    }
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={published ? "article" : "website"} />
+    <meta property="og:locale" content={locale === "es" ? "es_PE" : "en_US"} />
+    <meta
+      property="og:locale:alternate"
+      content={locale === "es" ? "en_US" : "es_PE"}
+    />
+    {
+      published && (
+        <meta
+          property="article:published_time"
+          content={published.toISOString()}
+        />
+      )
+    }
+    <meta property="og:site_name" content="roddcode" />
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline>
+      /* Inline because Chrome checks it before the stylesheet arrives. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <script is:inline>
+      // Before first paint, so day mode never flashes night.
+      try {
+        if (localStorage.getItem("modo") === "dia") {
+          document.documentElement.classList.add("light");
+          document.getElementById("tab-icon").href = "/icon-day.svg";
+          document.querySelector("[name=theme-color]").content = "#f4f8fb";
+        }
+      } catch {}
+    </script>
+    {
+      facts && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(facts).replaceAll("<", "\\u003c")}
+        />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip" href="#content"
+      >{locale === "es" ? "Saltar al contenido" : "Skip to content"}</a
+    >
+    <header class="wrap">
+      <a href={home}>roddcode</a>
+      <nav aria-label={copy.nav.label}>
+        <a href={work} aria-current={inWork ? "page" : undefined}
+          >{copy.nav.work}</a
+        >
+        <a
+          href={localizedPath(locale, "/writing")}
+          aria-current={routePath.startsWith("/writing") ? "page" : undefined}
+          >{copy.nav.writing}</a
+        >
+        <a href={cvFor(locale)} target="_blank" rel="noopener">{copy.nav.cv}</a>
+        <a
+          class="lang"
+          href={localizedPath(other, routePath)}
+          hreflang={other}
+          lang={other}
+          aria-label={copy.nav.otherLabel}>{copy.nav.other}</a
+        >
+        <button class="mode" type="button" aria-label={copy.nav.mode}>
+          <PixelIcon name="sun" class="sun-icon" />
+          <PixelIcon name="moon" class="moon-icon" />
+        </button>
+      </nav>
+    </header>
+    <slot name="behind" />
+    <slot />
+    {
+      live && (
+        <script
+          is:inline
+          id="live"
+          type="application/json"
+          set:html={JSON.stringify(copy.live).replaceAll("<", "\\u003c")}
+        />
+      )
+    }
+    <script>
+      import "../scripts/theme.js";
+    </script>
+    <script>
+      import "../scripts/glow.js";
+    </script>
+  </body>
+</html>

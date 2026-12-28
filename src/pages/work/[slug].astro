@@ -1,0 +1,13 @@
+---
+import CasePage from "../../components/CasePage.astro";
+import { getProjects } from "../../data/portfolio/projects";
+
+export const getStaticPaths = () =>
+  getProjects("es")
+    .filter((project) => project.status === "published")
+    .map(({ slug }) => ({ params: { slug } }));
+
+const { slug } = Astro.params;
+---
+
+<CasePage locale="es" slug={slug} />

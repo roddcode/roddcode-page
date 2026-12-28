@@ -1,0 +1,25 @@
+{
+  "postgres": "17.4",
+  "connections": 20,
+  "attempts": 2000,
+  "slots": 200,
+  "results": [
+    {
+      "name": "check-then-insert",
+      "saved": 215,
+      "twice": [
+        32, 42, 62, 100, 110, 115, 135, 143, 158, 164, 170, 174, 179, 186, 190
+      ]
+    },
+    {
+      "name": "lock-conversation",
+      "saved": 214,
+      "twice": [3, 5, 16, 23, 43, 49, 55, 56, 71, 110, 140, 144, 170, 190]
+    },
+    {
+      "name": "exclusion-constraint",
+      "saved": 200,
+      "twice": []
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+---
+interface Props {
+  of: string;
+  /** "hover" follows the enclosing link, "play" runs once. */
+  drive: "hover" | "play";
+  class?: string;
+  /** Size of each square, when the drawing is much larger than usual. */
+  cell?: number;
+}
+const { of, drive, class: extra, cell } = Astro.props;
+---
+
+<canvas
+  class:list={["glyph", extra]}
+  data-glyph={of}
+  data-drive={drive}
+  data-cell={cell}
+  style={`view-transition-name: glyph-${of}`}
+  aria-hidden="true"></canvas>
+<script>
+  import "../../scripts/glyph.js";
+</script>

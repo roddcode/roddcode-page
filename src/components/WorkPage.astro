@@ -1,0 +1,92 @@
+---
+import "../styles/work.css";
+import { getPages } from "../data/pages";
+import { WORK } from "../data/work";
+import Site from "../layouts/Site.astro";
+import { localizedPath, type Locale } from "../lib/i18n";
+import { articles } from "../lib/writing";
+import Glyph from "./work/Glyph.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getPages(locale).workPage;
+const posts = await articles(locale);
+const told = (ids: string[] = []) =>
+  posts
+    .filter((p) => ids.includes(p.entry.id))
+    .map((p) => ({
+      title: p.entry.data.title,
+      href: localizedPath(locale, `/writing/${p.entry.id}`),
+    }));
+const cases = WORK.filter((w) => w.as === "case");
+const rest = WORK.filter((w) => w.as !== "case");
+---
+
+<Site
+  title={t.meta}
+  description={t.description}
+  locale={locale}
+  routePath="/work"
+>
+  <main id="content" class="wrap works">
+    <h1>{t.title}</h1>
+    <p>{t.body}</p>
+    {
+      cases.map((w) => (
+        <article class="big">
+          <a href={localizedPath(locale, `/work/${w.to}`)}>
+            <span class="told">
+              <h2>{w.name[locale]}</h2>
+              <small>
+                {w.role[locale]}, {w.when}
+              </small>
+              <span class="line">{w.what[locale]}</span>
+              {w.result && (
+                <span class="got">
+                  <b class="px">{w.result[0][locale]}</b>
+                  {w.result[1][locale]}
+                </span>
+              )}
+              <span class="go">{t.how}</span>
+            </span>
+            <Glyph of={w.to!} drive="hover" />
+          </a>
+          {w.more && (
+            <p class="also">
+              {t.wrote}
+              {told(w.more).map((m) => (
+                <a href={m.href}>{m.title}</a>
+              ))}
+            </p>
+          )}
+        </article>
+      ))
+    }
+    <section class="rest">
+      <h2>{t.rest}</h2>
+      <ul>
+        {
+          rest.map((w) => (
+            <li>
+              <h3>
+                {w.to ? (
+                  <a class="go" href={w.to} target="_blank" rel="noopener">
+                    {w.name[locale]}
+                  </a>
+                ) : (
+                  w.name[locale]
+                )}
+              </h3>
+              <small>{w.role[locale]}</small>
+              <p>{w.what[locale]}</p>
+              {w.when && <time>{w.when}</time>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+</Site>

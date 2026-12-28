@@ -1,0 +1,48 @@
+---
+title: "Le pedí COMMIT a PostgreSQL y respondió ROLLBACK"
+summary: "Una transacción puede terminar de tres maneras, y dos se ven iguales desde tu código."
+---
+
+Prueba esto en cualquier PostgreSQL:
+
+```sql
+BEGIN;
+SELECT 1 / 0;
+COMMIT;
+```
+
+La división falla, como esperas. Pero mira lo que responde el `COMMIT`. No lanza un error. Contesta, muy tranquilo, `ROLLBACK`.
+
+La primera vez que lo vi pensé que me había equivocado de ventana. Lo corrí de nuevo, más despacio, como si la velocidad tuviera algo que ver. Contestó lo mismo. Después abrí mi propio código y me puse a buscar los lugares donde daba por hecho que un `COMMIT` sin error era un sí. Dejé de contar en el noveno.
+
+Le pediste que guardara y te dijo que no guardó. Si tu código solo pregunta «¿hubo una excepción?», acaba de entender que todo salió bien.
+
+<CommitFate />
+
+## La tercera respuesta
+
+Uno piensa en dos finales: se guardó o no se guardó. Hay un tercero, y es el más incómodo. Envías el `COMMIT`, se corta la conexión, y la respuesta nunca llega.
+
+Puede que se haya guardado. Puede que no. Desde tu lado las dos situaciones son idénticas, y ninguna cantidad de código las distingue en ese momento.
+
+Es una sensación rara para quien programa. Estamos acostumbrados a que la información exista y solo falte buscarla. Aquí existe, está en el servidor, y tú tienes que decidir sin ella.
+
+## Dos generales
+
+Este problema tiene una historia vieja. Dos generales acampan en cerros opuestos, con el enemigo en el valle. Si atacan juntos, ganan. Si ataca uno solo, pierde. Solo pueden comunicarse con mensajeros que cruzan el valle, y a veces los capturan.
+
+El primero manda decir: atacamos al amanecer. ¿Llegó? No lo sabe hasta que vuelva una respuesta. El segundo responde: de acuerdo. ¿Llegó esa respuesta? Ahora es él quien no sabe. Puede pedir confirmación de la confirmación, y así toda la noche. Está demostrado que ninguna cantidad de mensajes los deja completamente seguros a los dos.<Note>El problema se describió en 1975 y Jim Gray le puso los generales en 1978.</Note>
+
+Tu programa y la base de datos son esos generales. El `COMMIT` es el mensajero. Casi siempre llega, y por eso es fácil olvidar que cruza un valle. Puedes pasar años programando sin perder ninguno, y el día que se pierde uno es el cobro de alguien.
+
+Lo que se hace en la práctica es más modesto que la certeza. En lugar de asegurarte de que el mensaje llegó una sola vez, haces que no importe si llega dos.
+
+## Lo que haría un agente
+
+Una persona que no recibe respuesta duda. Un agente de IA vuelve a intentar, porque es lo que sabe hacer. Si el primer intento sí se guardó, ahora hay dos citas.
+
+Revisar antes «¿ya existe esta reserva?» no alcanza: dos reintentos pueden preguntar a la vez, recibir ambos un «no» y guardar los dos.
+
+Lo que funciona es que el reintento lleve la misma identidad que el original. Una clave que nace de la acción y no del intento.<Note>El identificador que genera el modelo para cada llamada no sirve: cambia en cada reintento.</Note> La base guarda esa clave junto con la cita, en la misma transacción, y cuando la ve por segunda vez devuelve el comprobante que ya tenía.
+
+Escribí una librería para esto y ya la retiré: la idea cabe en una clave única y una transacción. De ahí me quedó una regla corta: no deduzcas que algo salió bien porque nadie se quejó. Lee lo que te contestaron.

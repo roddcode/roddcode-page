@@ -1,0 +1,21 @@
+---
+import Glyph from "./work/Glyph.astro";
+// A glance at a project while the pointer rests on its name. It repeats what
+// the page says further down, so assistive technology and touch skip it.
+interface Props {
+  list: { slug: string; name: string; result: string[]; role: string }[];
+}
+const { list } = Astro.props;
+---
+
+<div class="peek" aria-hidden="true">
+  <Glyph of={list[0].slug} drive="play" cell={2} />
+  {
+    list.map((p) => (
+      <p data-of={p.slug} hidden>
+        <b class="px">{p.result[0]}</b>
+        <span>{p.result[1]}</span>
+      </p>
+    ))
+  }
+</div>

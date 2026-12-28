@@ -1,0 +1,175 @@
+{
+  "postgres": "17.4",
+  "connections": 20,
+  "attempts": 2000,
+  "slots": 200,
+  "rounds": 5,
+  "gaps": [
+    {
+      "gap": 0,
+      "twice": 22,
+      "least": 11,
+      "most": 27,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 27263
+    },
+    {
+      "gap": 20,
+      "twice": 19,
+      "least": 14,
+      "most": 22,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 635
+    },
+    {
+      "gap": 50,
+      "twice": 18,
+      "least": 16,
+      "most": 20,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 319
+    },
+    {
+      "gap": 100,
+      "twice": 16,
+      "least": 12,
+      "most": 21,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 182
+    },
+    {
+      "gap": 200,
+      "twice": 17,
+      "least": 13,
+      "most": 28,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 95
+    },
+    {
+      "gap": 400,
+      "twice": 12,
+      "least": 10,
+      "most": 16,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 49
+    }
+  ],
+  "strategies": [
+    {
+      "name": "check-then-insert",
+      "twice": 24,
+      "least": 15,
+      "most": 27,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 636
+    },
+    {
+      "name": "lock-conversation",
+      "twice": 12,
+      "least": 7,
+      "most": 14,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 622
+    },
+    {
+      "name": "lock-professional",
+      "twice": 0,
+      "least": 0,
+      "most": 0,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 32
+    },
+    {
+      "name": "serializable",
+      "twice": 0,
+      "least": 0,
+      "most": 0,
+      "booked": 102,
+      "refused": 1378,
+      "perSecond": 186
+    },
+    {
+      "name": "exclusion-constraint",
+      "twice": 0,
+      "least": 0,
+      "most": 0,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 633
+    }
+  ],
+  "crowds": [
+    {
+      "clients": 1,
+      "twice": 0,
+      "least": 0,
+      "most": 0,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 32
+    },
+    {
+      "clients": 2,
+      "twice": 0,
+      "least": 0,
+      "most": 2,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 64
+    },
+    {
+      "clients": 5,
+      "twice": 3,
+      "least": 3,
+      "most": 6,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 160
+    },
+    {
+      "clients": 10,
+      "twice": 10,
+      "least": 6,
+      "most": 14,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 319
+    },
+    {
+      "clients": 20,
+      "twice": 18,
+      "least": 15,
+      "most": 20,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 634
+    },
+    {
+      "clients": 40,
+      "twice": 34,
+      "least": 29,
+      "most": 50,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 1240
+    },
+    {
+      "clients": 80,
+      "twice": 61,
+      "least": 57,
+      "most": 69,
+      "booked": 200,
+      "refused": 0,
+      "perSecond": 2319
+    }
+  ]
+}

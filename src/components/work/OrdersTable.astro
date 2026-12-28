@@ -1,0 +1,48 @@
+---
+import "../../styles/replicas.css";
+import { getPages } from "../../data/pages";
+import type { Locale } from "../../lib/i18n";
+
+const { orders } = getPages((Astro.currentLocale ?? "es") as Locale);
+// The values are the ones stored in the rows; the labels follow the language.
+const states = ["", "Entregado", "En ruta"];
+---
+
+<div class="broad">
+  <div class="ui meteor edge" role="group" aria-label={orders.label}>
+    <div class="crm-top">
+      <span>Movistar</span><small>{orders.title}, demo</small>
+    </div>
+    <div class="crm-find">
+      <input
+        disabled
+        type="search"
+        id="find"
+        placeholder={orders.find}
+        aria-label={orders.find}
+      />
+      {
+        orders.filters.map((label, i) => (
+          <button
+            disabled
+            type="button"
+            data-state={states[i]}
+            aria-pressed={i === 0 ? "true" : "false"}
+          >
+            {label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="rows" tabindex="0" role="region" aria-label={orders.title}>
+      <table>
+        <thead><tr>{orders.head.map((cell) => <th>{cell}</th>)}</tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="crm-end" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+  import "../../scripts/demos.js";
+</script>

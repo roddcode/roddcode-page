@@ -1,0 +1,92 @@
+---
+import "../styles/case.css";
+import { getEntry, render } from "astro:content";
+import { getPages } from "../data/pages";
+import { getProjects } from "../data/portfolio/projects";
+import { SITE } from "../data/site";
+import Site from "../layouts/Site.astro";
+import { localizedPath, type Locale } from "../lib/i18n";
+import FareBar from "./work/FareBar.astro";
+import Minutes from "./work/Minutes.astro";
+import NdcFlow from "./work/NdcFlow.astro";
+import OrdersTable from "./work/OrdersTable.astro";
+import Parity from "./work/Parity.astro";
+import Shot from "./work/Shot.astro";
+import SoffiaDemo from "./work/SoffiaDemo.astro";
+import BookingRace from "./work/BookingRace.astro";
+import Evals from "./work/Evals.astro";
+import Glyph from "./work/Glyph.astro";
+import Rail from "./Rail.astro";
+import Viewer from "./Viewer.astro";
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const pages = getPages(locale);
+const t = pages.casePage;
+const projects = getProjects(locale).filter((p) => p.status === "published");
+const index = projects.findIndex((p) => p.slug === slug);
+const project = projects[index];
+const entry = await getEntry("work", `${locale}/${slug}`);
+if (!project || !entry) throw new Error(`Missing case ${locale}/${slug}`);
+const { Content, headings } = await render(entry);
+const titles = pages.titles;
+const next = projects[(index + 1) % projects.length];
+const components = {
+  SoffiaDemo,
+  FareBar,
+  OrdersTable,
+  Minutes,
+  NdcFlow,
+  Parity,
+  Shot,
+  BookingRace,
+  Evals,
+};
+const sections = headings.filter((h) => h.depth === 2);
+---
+
+<Site
+  title={`${getPages(locale).titles[slug] ?? project.title} · ${SITE.author}`}
+  description={project.summary}
+  locale={locale}
+  routePath={`/work/${slug}`}
+  live
+  markdown
+>
+  <main id="content" class="wrap case-page">
+    <header class="opening">
+      <div>
+        <h1>{titles[slug] ?? project.title}</h1>
+        <p class="summary">{project.summary}</p>
+        <p class="byline">
+          {project.role}, {project.period} ·{" "}
+          <a href={localizedPath(locale, `/work/${slug}.md`)}>Markdown</a>
+          <span>{project.stack.join(", ")}</span>
+        </p>
+      </div>
+      <Glyph of={slug} drive="play" />
+    </header>
+    <div class="reading">
+      <Rail label={t.contents} sections={sections} />
+      <div class="prose"><Content components={components} /></div>
+    </div>
+    <div class="after-case">
+      <div>
+        <small>{t.next}</small><a
+          class="next"
+          href={localizedPath(locale, `/work/${next.slug}`)}
+          >{titles[next.slug] ?? next.title}</a
+        >
+      </div>
+      <p>
+        <a class="go" href={localizedPath(locale, "/work")}>{t.back}</a>
+        <a class="go" href={`mailto:${SITE.email}`}>{t.talk}</a>
+      </p>
+    </div>
+  </main>
+  <Viewer />
+</Site>

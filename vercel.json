@@ -1,0 +1,183 @@
+{
+  "framework": "astro",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
+      ]
+    },
+    {
+      "source": "/(.*).md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/cv-alejandro-alvarado-roddcode.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"Alejandro-Alvarado-CV-ES.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv-alejandro-alvarado-roddcode-en.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"Alejandro-Alvarado-Resume-EN.pdf\""
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "(en|pt|fr|de|it|nl|pl|sv|da|nb|no|fi|cs|ru|uk|tr|he|ar|hi|ja|ko|zh).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "lang"
+        }
+      ],
+      "destination": "/en",
+      "statusCode": 307
+    },
+    {
+      "source": "/open-source",
+      "destination": "/#open-source",
+      "statusCode": 301
+    },
+    {
+      "source": "/es/open-source",
+      "destination": "/#open-source",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/open-source",
+      "destination": "/en#open-source",
+      "statusCode": 301
+    },
+    {
+      "source": "/captura-crm-soffia.webp",
+      "destination": "/work/soffia-panel-redacted.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/meteor-crm-dark.webp",
+      "destination": "/work/meteor-crm-redacted.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dossier/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cv",
+      "destination": "/cv-alejandro-alvarado-roddcode.pdf",
+      "statusCode": 301
+    },
+    {
+      "source": "/cv-alejandro-alvarado.pdf",
+      "destination": "/cv-alejandro-alvarado-roddcode.pdf",
+      "statusCode": 301
+    },
+    {
+      "source": "/cv-alejandro-alvarado-fullstack.pdf",
+      "destination": "/cv-alejandro-alvarado-roddcode.pdf",
+      "statusCode": 301
+    },
+    {
+      "source": "/about",
+      "destination": "/#experience",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/about",
+      "destination": "/en#experience",
+      "statusCode": 301
+    },
+    {
+      "source": "/es",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/es/:path*",
+      "destination": "/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/writing/deterministic-ai",
+      "destination": "/writing/db-fat-llm-light",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/writing/deterministic-ai",
+      "destination": "/en/writing/db-fat-llm-light",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacidad",
+      "destination": "/privacy",
+      "statusCode": 301
+    },
+    {
+      "source": "/seguridad",
+      "destination": "/security",
+      "statusCode": 301
+    }
+  ]
+}

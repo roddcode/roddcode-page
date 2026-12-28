@@ -1,0 +1,48 @@
+---
+title: "WhatsApp stopped answering at five in the afternoon"
+date: "2026-05-18"
+summary: "Twenty minutes of outage in a clinic's busiest hour, and what I changed afterwards."
+themes: [architecture, resilience, production, apis]
+kind: story
+---
+
+Friday, five in the afternoon. At a clinic that is the busiest hour: people leave work, confirm appointments, ask about prices, reschedule. That was when the WhatsApp API started returning 503 errors. It lasted twenty minutes.
+
+The receptionist didn't know. The patients assumed someone would reply later. And the system lost every message sent in those twenty minutes without saying a word. The clinic lost at least three customers that afternoon.
+
+I found out through a screenshot. A patient had written “hello”, then “are you still open?”, then “hello?” and finally a single question mark. Eighteen minutes had gone by between the first and the last.
+
+<Outage />
+
+## Sending is cheap
+
+Making a request costs almost nothing. What costs is everything left half done when it fails. A patient waiting in the middle of a booking. A second message arriving before the first. A lock in Redis that nobody releases. One dropped connection turned into several different problems, and each of them showed up somewhere else.
+
+Until that Friday I treated those outages as exceptions: something odd you catch with a `try/catch`. But catching an error doesn't answer what the system does next.<Note>A plane with an engine-failure alarm and a plane with a procedure for engine failure are two very different planes.</Note>
+
+In the nineties, at Sun Microsystems, L. Peter Deutsch made a list of the false things we all take for granted when we program connected systems. The first is the shortest: the network is reliable.<Note>They are known as the fallacies of distributed computing. Today there are eight.</Note> The funny thing is that nobody would defend it out loud. Ask anyone whether the network fails and they'll say of course. Then look at their code.
+
+## Insisting, and knowing when to stop
+
+The first thing was to retry with patience. If the service is overloaded, calling again right away makes it worse. So each attempt waits twice as long as the one before, plus a bit of chance so they don't all come back together.
+
+```typescript
+const jitter = Math.random() * 100;
+const delay = baseDelayMs * Math.pow(2, attempt) + jitter;
+```
+
+The second was accepting that sometimes it won't be back soon. After five failures in a row I stop calling for thirty seconds and then make a single test call. If it answers, I carry on. If it doesn't, I wait again. That is called a circuit breaker, after the switch that trips in your house before the wire burns.
+
+The third was keeping what comes in. The queue holds on to the messages, and the ones that run out of attempts are set aside for a person to look at.
+
+The bit of chance looks like a detail and it isn't. Imagine the power goes out in a building and comes back. If every fridge, lift and air conditioner starts in the same second, the power goes out again. A thousand clients waiting exactly two seconds do the same to a server that has only just got up.
+
+## What the person on the other side sees
+
+When everything fails, someone is still looking at a screen. For each external service I defined what that person gets.
+
+- If the **calendar** goes down, the booking goes ahead and the clinic gets a Telegram alert. The appointment lives in the database and the calendar is a copy.
+- If **WhatsApp** goes down, the messages wait in the queue.
+- If the **model** takes too long, the patient gets an “I'm checking on that”, and the conversation goes back to the last safe point.
+
+All of it ended up in a fifteen-line function. Writing it was easy. The hard part is remembering to use it in the next integration, on a Friday, in a hurry.

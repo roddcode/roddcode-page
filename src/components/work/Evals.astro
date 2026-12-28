@@ -1,0 +1,86 @@
+---
+import { EVALS } from "../../data/evidence";
+import type { Locale } from "../../lib/i18n";
+const locale = (Astro.currentLocale ?? "es") as Locale;
+const es = locale === "es";
+const total = EVALS.cases.length * EVALS.runs;
+const sides = (["before", "after"] as const).map((side) => {
+  const passed = EVALS.cases.reduce((sum, c) => sum + c[side], 0);
+  return {
+    failed: `${total - passed}/${total}`,
+    rate: `${Math.round(((total - passed) / total) * 100)}%`,
+    each: `$${(EVALS[side].usd / total).toFixed(4)}`,
+    all: `$${EVALS[side].usd.toFixed(3)}`,
+    p95: `${EVALS[side].p95.toFixed(1)} s`,
+  };
+});
+const totals = (
+  es
+    ? [
+        ["Fallos", "failed"],
+        ["Tasa de fallo", "rate"],
+        ["Costo por conversación", "each"],
+        ["Costo de la corrida", "all"],
+        ["Respuesta, percentil 95", "p95"],
+      ]
+    : [
+        ["Failures", "failed"],
+        ["Failure rate", "rate"],
+        ["Cost per conversation", "each"],
+        ["Cost of the full run", "all"],
+        ["Reply time, 95th percentile", "p95"],
+      ]
+) as [string, keyof (typeof sides)[0]][];
+const runs = Array.from({ length: EVALS.runs }, (_, i) => i);
+---
+
+<div class="broad" id="evals">
+  <table class="evals">
+    <thead>
+      <tr>
+        <th scope="col"
+          >{es ? "Qué escribe el paciente" : "What the patient writes"}</th
+        >
+        <th scope="col">{es ? "Antes" : "Before"}</th>
+        <th scope="col">{es ? "Después" : "After"}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        EVALS.cases.map((c) => (
+          <tr>
+            <th scope="row">
+              {c.ask[locale]}
+              <small>{c.must[locale]}</small>
+            </th>
+            {[c.before, c.after].map((n) => (
+              <td>
+                <span aria-hidden="true">
+                  {runs.map((i) => (
+                    <i class:list={{ ok: i < n }} />
+                  ))}
+                </span>{" "}
+                {n}/{EVALS.runs}
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+    <tfoot>
+      {
+        totals.map(([label, key]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {sides.map((s) => (
+              <td>{s[key]}</td>
+            ))}
+          </tr>
+        ))
+      }
+    </tfoot>
+  </table>
+  <p class="note">
+    {EVALS.model}, PostgreSQL 17
+  </p>
+</div>

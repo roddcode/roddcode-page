@@ -1,0 +1,5 @@
+Contact: mailto:roddcode.dev@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://www.roddcode.com/.well-known/security.txt
+Policy: https://www.roddcode.com/en/security

@@ -1,0 +1,45 @@
+---
+import "../../styles/viewer.css";
+import { getPages } from "../../data/pages";
+import { SHOTS, type ShotName } from "../../data/shots";
+import type { Locale } from "../../lib/i18n";
+import PixelIcon from "../PixelIcon.astro";
+
+interface Props {
+  of: ShotName;
+}
+
+const { of } = Astro.props;
+const { shots, viewer: t } = getPages(
+  (Astro.currentLocale ?? "es") as Locale,
+).casePage;
+const caption = shots[of];
+const { src, width, height } = SHOTS[of];
+---
+
+<figure class="shot broad">
+  {/* Without scripts the link still opens the file. */}
+  <a
+    class="zoom edge"
+    href={src}
+    data-width={width}
+    data-height={height}
+    aria-label={`${t.open}: ${caption}`}
+  >
+    <span class="print"
+      ><img
+        src={src}
+        width={width}
+        height={height}
+        alt={caption}
+        loading="lazy"
+        decoding="async"
+      /></span
+    >
+    <span class="cue" aria-hidden="true">
+      <PixelIcon name="expand" />
+      <span><span>{t.open}</span></span>
+    </span>
+  </a>
+  <figcaption>{caption}</figcaption>
+</figure>

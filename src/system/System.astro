@@ -1,0 +1,164 @@
+---
+// The design system with the real components. Only `astro dev` serves it.
+import Site from "../layouts/Site.astro";
+import CommitFate from "../components/CommitFate.astro";
+import Outage from "../components/Outage.astro";
+import Range from "../components/Range.astro";
+import Rail from "../components/Rail.astro";
+import Sixteen from "../components/Sixteen.astro";
+import Evals from "../components/work/Evals.astro";
+import FareBar from "../components/work/FareBar.astro";
+import Glyph from "../components/work/Glyph.astro";
+import { articles } from "../lib/writing";
+import "../styles/case.css";
+import "../styles/reading.css";
+
+const colors = "bg fg dim line lift accent on-accent dot".split(" ");
+const type = [
+  ["t-1", "Page title"],
+  ["t-2", "Section"],
+  ["t-3", "Item"],
+  ["read", "Article text"],
+  ["body", "Interface and case text"],
+  ["small", "Dates, captions and labels"],
+];
+const glyphs = ["soffia", "ndc", "meteor"].concat(
+  (await articles("en")).map((p) => p.entry.id),
+);
+const sections = [
+  "Color",
+  "Type",
+  "Shape",
+  "Controls",
+  "Pieces",
+  "Drawings",
+].map((text) => ({ text, slug: text.toLowerCase() }));
+---
+
+<Site
+  title="System"
+  description="Tokens and components, with the real code."
+  locale="es"
+  routePath="/system"
+  live
+>
+  <main id="content" class="wrap system">
+    <h1>System</h1>
+    <div class="reading">
+      <Rail label="System" sections={sections} />
+      <section>
+        <h2 id="color">Color</h2>
+        <div class="swatches">
+          {
+            colors.map((c) => (
+              <div>
+                <i style={`background: var(--${c})`} />
+                <code>--{c}</code>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+      <section>
+        <h2 id="type">Type</h2>
+        {
+          type.map(([name, use]) => (
+            <p style={`font-size: var(--${name})`}>
+              {use} <code>--{name}</code>
+            </p>
+          ))
+        }
+        <p class="px">10:30 $320 COMMIT <code>--mono</code></p>
+      </section>
+      <section>
+        <h2 id="shape">Shape</h2>
+        <div class="swatches">
+          {
+            ["r-1", "r-2", "r-3"].map((r) => (
+              <div>
+                <i style={`border-radius: var(--${r})`} />
+                <code>--{r}</code>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+      <section>
+        <h2 id="controls">Controls</h2>
+        <p class="acts">
+          <button class="btn solid" type="button">Primary</button>
+          <button class="btn" type="button">Secondary</button>
+          <button class="btn" type="button" disabled>Disabled</button>
+          <a class="go" href="#controls">Link</a>
+        </p>
+        <Range min="0" max="16" value="6" aria-label="Range" />
+      </section>
+      <section class="prose">
+        <h2 id="pieces">Pieces</h2>
+        <FareBar />
+        <Sixteen />
+        <Outage />
+        <CommitFate />
+        <Evals />
+      </section>
+      <section>
+        <h2 id="drawings">Drawings</h2>
+        <div class="drawings">
+          {
+            glyphs.map((g) => (
+              <a href="#drawings">
+                <Glyph of={g} drive="hover" />
+                <code>{g}</code>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </main>
+</Site>
+<style is:global>
+  .system {
+    padding-block: 60px var(--chapter);
+  }
+  .system section {
+    margin-top: var(--chapter);
+  }
+  .system h2 {
+    margin-bottom: 24px;
+  }
+  .system code {
+    font: var(--small) var(--mono);
+    color: var(--dim);
+  }
+  .system section > p {
+    margin-top: 14px;
+  }
+  .system .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .swatches,
+  .drawings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 24px;
+  }
+  .swatches i {
+    display: block;
+    height: 72px;
+    margin-bottom: 8px;
+    background: var(--lift);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .drawings .glyph {
+    display: block;
+    width: 100%;
+    height: 130px;
+  }
+  .drawings code {
+    overflow-wrap: anywhere;
+  }
+</style>

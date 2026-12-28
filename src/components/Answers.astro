@@ -1,0 +1,65 @@
+---
+import { answers } from "../data/evidence";
+import type { Locale } from "../lib/i18n";
+import { STRATEGY_NAMES } from "../lib/markdown";
+interface Props {
+  of: "gaps" | "crowds" | "strategies";
+}
+const { of } = Astro.props;
+const locale = (Astro.currentLocale ?? "es") as Locale;
+const es = locale === "es";
+const n = (value: number) => value.toLocaleString(es ? "es-PE" : "en-US");
+const rows =
+  of === "gaps"
+    ? answers.gaps.map((g) => [`${g.gap} ms`, g.twice] as const)
+    : answers.crowds.map((c) => [String(c.clients), c.twice] as const);
+const most = Math.max(...rows.map(([, twice]) => twice));
+const by =
+  of === "gaps"
+    ? es
+      ? "la pausa entre consultar y guardar"
+      : "the pause between checking and saving"
+    : es
+      ? "cuántas conexiones reservan a la vez"
+      : "how many connections book at once";
+---
+
+{
+  of !== "strategies" ? (
+    <figure class="bars">
+      <figcaption>
+        {es
+          ? `Horas con dos pacientes o más, de 200, según ${by}`
+          : `Hours with two patients or more, out of 200, by ${by}`}
+      </figcaption>
+      {rows.map(([name, twice]) => (
+        <div>
+          <span class="px">{name}</span>
+          <i style={`width: calc((100% - 9rem) * ${twice / most})`} />
+          <b class="px">{twice}</b>
+        </div>
+      ))}
+    </figure>
+  ) : (
+    <table>
+      <thead>
+        <tr>
+          <th>{es ? "Estrategia" : "Strategy"}</th>
+          <th>{es ? "Horas dobles" : "Double hours"}</th>
+          <th>{es ? "Horas ocupadas" : "Hours taken"}</th>
+          <th>{es ? "Intentos por segundo" : "Attempts per second"}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {answers.strategies.map((s) => (
+          <tr>
+            <td>{STRATEGY_NAMES[s.name][locale]}</td>
+            <td class="px">{s.twice}</td>
+            <td class="px">{s.booked}</td>
+            <td class="px">{n(s.perSecond)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}

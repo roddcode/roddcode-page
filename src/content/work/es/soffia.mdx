@@ -1,0 +1,81 @@
+## Una cita que solo existía en el chat
+
+Un paciente confirmó un horario que ya estaba tomado. El modelo respondió «confirmado». La respuesta estaba muy bien escrita. Solo le faltaba ser verdad: en la base de datos no había nada.
+
+SoffIA atiende consultas y agenda por WhatsApp. La desarrollé en CoreOS y se usó en una clínica dental y en una estética. Lograr que fuera amable no costó nada; a los modelos les sobra amabilidad. Lo difícil fue decidir qué podía dar por cierto.
+
+Prueba el caso: dos personas piden la misma hora casi a la vez.
+
+<SoffiaDemo explain />
+
+## Pedírselo por favor
+
+Lo primero que uno prueba es pedirlo en el prompt: «no confirmes sin verificar». Funciona casi siempre, y una agenda médica no puede funcionar casi siempre.
+
+Después escribí una máquina de estados a mano, pegada al esquema de SoffIA. Funcionó, así que la volví a escribir para otro cliente. En un tercer proyecto decidí ser razonable y usé un framework, hasta que necesité limitar llamadas repetidas y terminé modificando una de sus clases internas. La cuarta fue [una librería](/writing/fourth-time-fsm-library), que ya retiré. En SoffIA quedó la idea: estados con nombre y una lista de lo que se puede hacer en cada uno.
+
+## Quién responde cada pregunta
+
+| Pregunta                                | Quién responde         |
+| --------------------------------------- | ---------------------- |
+| ¿Qué quiso decir el paciente?           | El modelo              |
+| ¿Qué puede hacer en este momento?       | La máquina de estados  |
+| ¿La fecha y el servicio tienen sentido? | Un esquema de Zod      |
+| ¿El horario sigue libre?                | PostgreSQL, al guardar |
+
+La conversación solo avanza por estos caminos:
+
+```typescript
+const VALID_TRANSITIONS = {
+  idle: ["identity_check"],
+  identity_check: ["service_selection"],
+  service_selection: ["availability_query"],
+  availability_query: ["booking_confirmation"],
+  booking_confirmation: ["payment_pending", "idle"],
+  payment_pending: ["idle"],
+};
+```
+
+Mientras se verifica la identidad, el modelo no ve la herramienta de reservar. Pero ocultarla no alcanza: el proveedor igual puede devolver una llamada que nadie le ofreció. Por eso cada herramienta vuelve a leer el estado antes de escribir, y la transición bloquea la fila de esa conversación con `FOR UPDATE`. Si llegan dos mensajes a la vez, el segundo espera y lee lo que dejó el primero. Ese bloqueo solo ordena mensajes de la misma conversación. Si dos pacientes distintos piden las 10:30, todavía hay que comprobar la disponibilidad al guardar la cita.
+
+## Doscientas horas y veinte conexiones
+
+Puse veinte conexiones a reservar al azar en la agenda de un solo médico y conté cuántas horas terminaban con dos pacientes.
+
+<BookingRace />
+
+Bloquear la conversación casi no cambia nada: son dos pacientes, así que cada uno bloquea la suya y pasan los dos. En SoffIA, la función que guarda la cita bloquea y comprueba los recursos dentro de la misma transacción. Su prueba lanza dos solicitudes a la vez por el mismo equipo y revisa que quede una sola cita.
+
+## Lo que nunca llega al modelo
+
+- **Una urgencia médica** pasa a una persona por Telegram. El modelo tarda unos 8 segundos y ahí es demasiado.
+- **Un menor de edad** detiene la reserva hasta que confirme su apoderado.
+- **Los mensajes automáticos** y los de otros bots se descartan sin gastar un token.
+
+Son reglas de código que corren en menos de 5 ms. No tienen ninguna inteligencia, y por eso las puedo leer, probar y discutir con la clínica.
+
+<Shot of="inbox" />
+
+## Siete conversaciones, tres veces cada una
+
+Un modelo puede acertar una vez y fallar la siguiente. Por eso repito cada caso tres veces y reviso con código lo que dijo y lo que quedó en la base.
+
+<Evals />
+
+También evalúo la conversación completa con votos humanos asistidos. En una ronda de 40, resultaron aptas 17.
+
+## Viernes, cinco de la tarde
+
+La API de WhatsApp eligió la hora de más movimiento para devolver errores 503 durante 20 minutos. No había cola ni reintentos, así que esos mensajes se perdieron, y la clínica perdió al menos tres clientes esa tarde.
+
+Desde entonces los envíos esperan y reintentan, un circuit breaker deja de insistir cuando el servicio está caído, y la cola conserva lo que llega. Conté [los detalles en un artículo](/writing/network-asymmetry).
+
+## Un validador demasiado estricto
+
+La validación de identificadores era más estricta de lo necesario y rechazaba a un cliente legítimo, porque el suyo venía de un formato anterior. Cambié la regla para aceptar su forma canónica y agregué pruebas de regresión con los formatos que ya existían. Una validación también puede romper algo que funcionaba.
+
+## Qué cambió en la clínica
+
+En la clínica estética, la primera respuesta pasó de 47 minutos a menos de 10 segundos, y las inasistencias bajaron de 25% a 12%.
+
+<Shot of="soffia" />

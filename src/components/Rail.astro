@@ -1,0 +1,25 @@
+---
+// The sections of a long page, as pixels in the margin. It never shares space
+// with the content: the names only open over the page while you point at it.
+interface Props {
+  label: string;
+  sections: { slug: string; text: string }[];
+}
+const { label, sections } = Astro.props;
+---
+
+<nav class="rail" aria-label={label} style={`--n: ${sections.length}`}>
+  <div>
+    {
+      sections.map((s) => (
+        <a href={`#${s.slug}`}>
+          <i aria-hidden="true" />
+          {s.text}
+        </a>
+      ))
+    }
+  </div>
+</nav>
+<script>
+  import "../scripts/rail.js";
+</script>

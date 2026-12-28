@@ -1,0 +1,35 @@
+## The engine was already there
+
+In 2026 I joined Tech-House to work on Expertia Travel, a platform where travel agencies search and book flights. The engine already talked to other providers and a team maintained it. My job was to add Air Europa.
+
+NDC is the standard airlines use to sell directly to agencies. Air Europa offers it through PROS, over SOAP. Yes, SOAP, in 2026. I wrote by hand the code that builds and reads each XML message.
+
+## Seven operations
+
+AirShopping, OfferPrice, OrderCreate, OrderRetrieve, OrderChange, OrderCancel and UpSell. Four of them make a purchase. Click through the agency's screen and watch what goes out underneath:
+
+<NdcFlow />
+
+Every response had to be translated into what the engine already understood: baggage, fare types, age codes and trips with several legs.
+
+## Two prices for the same flight
+
+Payment failed in the sandbox with a 466, “Prices differ”. The engine was sending the total the passenger saw, web fee included. The airline expected only its own fare. Both prices were right, and the payment didn't go through.
+
+<FareBar />
+
+Paying and cancelling also shared a message. I tell that story in [this article](/en/writing/ndc-payment-and-cancellation).
+
+## The 490 was in the envelope
+
+Another error, the 490, had nothing to do with the flight data. The letter was fine and the envelope wasn't: the `DataLists` wrapper was built wrong. I fixed the structure and the error went away.
+
+To track down errors like that I left a trace per transaction with Serilog, Grafana and Loki, and stored the full messages in Azure Blob.
+
+## Four repositories and one engineer
+
+Apart from the integration, four repositories on .NET Core 3.1 and .NET 6 had to reach .NET 10. I was the engineer. They were the flight engine, its backend, expenses and ticketing.
+
+A migration goes well when nobody notices. I had .NET 6 and .NET 10 answer the same requests and compared them: 50 out of 50 GET endpoints returned byte-for-byte identical responses, and all 17 functional tests passed. I also tested creating, reading and deleting records. All four shipped to production, and so did the seven operations.
+
+<Parity />

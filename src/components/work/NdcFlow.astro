@@ -1,0 +1,83 @@
+---
+// Left, what an agency sees. Right, the message each click sends.
+import "../../styles/flight.css";
+import { MESSAGES } from "../../data/flight";
+import { getPages } from "../../data/pages";
+import type { Locale } from "../../lib/i18n";
+
+const { flow, flight: t } = getPages(
+  (Astro.currentLocale ?? "es") as Locale,
+).casePage;
+/** Names stay quiet so the values stand out. */
+const pieces = (text: string) =>
+  text.split(/(<[^>]+>)/).filter((piece) => piece);
+---
+
+<figure class="flight broad edge" data-step="0">
+  <div class="desk">
+    <p class="seen">{t.desk}</p>
+    <div class="screens">
+      {
+        t.screens.map((s, i) => (
+          <div class="screen" data-on={i === 0 ? "" : undefined}>
+            <h3>{s.title}</h3>
+            <dl>
+              {s.fields.map(([tie, label, value]) => (
+                <div data-tie={tie}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <button disabled class="btn solid" type="button">
+              {s.act}
+            </button>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <div class="wire" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="under">
+    <ol class="steps">
+      {
+        flow.map(([name], i) => (
+          <li>
+            <button
+              disabled
+              type="button"
+              aria-current={i === 0 ? "step" : undefined}
+            >
+              {name}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="messages" tabindex="0" role="region" aria-label={t.under}>
+      {
+        MESSAGES.map((m, i) => (
+          <div class="message" data-on={i === 0 ? "" : undefined}>
+            {m.lines.map(([depth, text, tie], n) => (
+              <code data-tie={tie} style={`--d:${depth};--n:${n}`}>
+                {pieces(text).map((p) =>
+                  /^<|^…/.test(p) ? <span>{p}</span> : <b>{p}</b>,
+                )}
+              </code>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <p class="reply" role="status">{t.ready}</p>
+  </div>
+  <figcaption>{t.note}</figcaption>
+  <script
+    type="application/json"
+    class="flight-text"
+    set:html={JSON.stringify({ ready: t.ready, replies: t.replies })}
+  />
+</figure>
+<script>
+  import "../../scripts/flight.js";
+</script>

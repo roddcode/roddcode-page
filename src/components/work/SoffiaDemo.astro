@@ -1,0 +1,159 @@
+---
+import "../../styles/replicas.css";
+import { getPages } from "../../data/pages";
+import type { Locale } from "../../lib/i18n";
+
+const locale = (Astro.currentLocale ?? "es") as Locale;
+const { demo, live } = getPages(locale);
+const { explain = false, compact = false } = Astro.props;
+const decisions =
+  locale === "es"
+    ? [
+        [
+          "Dos solicitudes",
+          "El modelo interpreta «10:30». Ninguna respuesta reserva un horario.",
+        ],
+        [
+          "Una reserva",
+          "La primera escritura ocupa el horario. La otra persona recibe alternativas.",
+        ],
+        [
+          "Mensaje repetido",
+          "El mismo mensaje vuelve a llegar. El contador de citas no cambia.",
+        ],
+      ]
+    : [
+        [
+          "Two requests",
+          "The model understands “10:30”. Neither reply reserves a slot.",
+        ],
+        [
+          "One booking",
+          "The first write takes the slot. The other patient gets alternatives.",
+        ],
+        [
+          "Duplicate message",
+          "The same message arrives again. The booking count stays put.",
+        ],
+      ];
+const patients = [
+  { side: "l", name: "Lucía Paredes", who: "Lucía", text: demo.ask[0] },
+  { side: "r", name: "Marco Ruiz", who: "Marco", text: demo.ask[1] },
+];
+---
+
+<div class:list={["demo broad", { compact }]}>
+  <div class="duo">
+    <div class="stage edge">
+      <canvas aria-hidden="true"></canvas>
+      <div class="chat l">
+        <b>Lucía</b><span class="bubble">{demo.ask[0]}</span><span
+          class="bubble re"></span>
+      </div>
+      <p class="slot px">10:30<small>{live.free}</small></p>
+      <div class="chat r">
+        <b>Marco</b><span class="bubble">{demo.ask[1]}</span><span
+          class="bubble re"></span>
+      </div>
+      <div class="told">
+        <p aria-live="polite">{demo.start}</p>
+        <button class="btn solid" disabled id="play" type="button"
+          >{demo.play}</button
+        >
+      </div>
+    </div>
+    <div class="ui panel edge" role="group" aria-label={demo.panel}>
+      <div class="side" aria-hidden="true">
+        <b>{demo.clinic}</b>
+        {
+          demo.menu.map((item, i) => (
+            <span class:list={{ on: i === 0 }}>{item}</span>
+          ))
+        }
+        <div>{demo.agent[0]}<small>{demo.agent[1]}</small></div>
+      </div>
+      <div class="mid">
+        <div class="stats">
+          <div><small>{demo.stats[0]}</small><strong>S/ 12,500</strong></div>
+          <div>
+            <small>{demo.stats[1]}</small><strong id="bookings">2</strong>
+          </div>
+          <div><small>{demo.stats[2]}</small><strong>4</strong></div>
+        </div>
+        <div class="feed">
+          <h3>{demo.feed}</h3>
+          <ul id="feed" aria-live="polite"></ul>
+        </div>
+      </div>
+      <div class="people">
+        <h3>{demo.people}</h3>
+        {
+          patients.map((p) => (
+            <article>
+              <span class="tag" data-tag={p.side}>
+                {live.typing}
+              </span>
+              <b>{p.name}</b>
+              <p>{p.text}</p>
+              <button
+                disabled
+                class="bot"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label={`${demo.bot}, ${p.who}`}
+                data-who={p.who}
+              >
+                {demo.bot}
+                <i />
+              </button>
+            </article>
+          ))
+        }
+        {
+          demo.others.map(([name, text, tag], i) => (
+            <article>
+              <span class:list={["tag", { ok: i === 0 }]}>{tag}</span>
+              <b>{name}</b>
+              <p>{text}</p>
+              <button
+                disabled
+                class="bot"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label={`${demo.bot}, ${name.split(" ")[0]}`}
+                data-who={name.split(" ")[0]}
+              >
+                {demo.bot}
+                <i />
+              </button>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  {
+    explain && (
+      <ol
+        id="decisions"
+        aria-label={
+          locale === "es"
+            ? "Decisiones de la simulación"
+            : "Simulation decisions"
+        }
+      >
+        {decisions.map(([title, text]) => (
+          <li>
+            <strong>{title}</strong>
+            {text}
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</div>
+<script>
+  import "../../scripts/demos.js";
+</script>

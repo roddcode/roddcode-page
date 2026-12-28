@@ -1,0 +1,69 @@
+---
+const es = Astro.currentLocale !== "en";
+const cases = es
+  ? [
+      ["Todo bien", "COMMIT", "La cita está", "Sigue adelante."],
+      [
+        "Falló algo antes",
+        "ROLLBACK",
+        "No hay cita",
+        "Puedes reintentar tranquilo.",
+      ],
+      [
+        "Se cortó la conexión",
+        "…",
+        "¿Hay cita?",
+        "Pregunta con la misma clave antes de repetir.",
+      ],
+    ]
+  : [
+      ["All good", "COMMIT", "The appointment is there", "Carry on."],
+      [
+        "Something failed before",
+        "ROLLBACK",
+        "No appointment",
+        "Safe to try again.",
+      ],
+      [
+        "The connection dropped",
+        "…",
+        "Is it there?",
+        "Ask with the same key before repeating.",
+      ],
+    ];
+const head = es
+  ? ["Lo que oyes", "Lo que quedó guardado"]
+  : ["What you hear", "What was saved"];
+---
+
+<figure class="play fate" id="commit-fate">
+  <div class="modes" role="group" aria-label="COMMIT">
+    {
+      cases.map(([name], i) => (
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"}>
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  <div class="fates" aria-live="polite">
+    {
+      cases.map(([, hear, saved, then], i) => (
+        <div hidden={i > 0}>
+          <p>
+            <small>{head[0]}</small>
+            <b class="px">{hear}</b>
+          </p>
+          <p>
+            <small>{head[1]}</small>
+            <b>{saved}</b>
+          </p>
+          <p class="then">{then}</p>
+        </div>
+      ))
+    }
+  </div>
+</figure>
+<script>
+  import "../scripts/plays.js";
+</script>

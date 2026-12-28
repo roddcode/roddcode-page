@@ -1,0 +1,87 @@
+---
+import Site from "../layouts/Site.astro";
+import BookingGate from "./BookingGate.astro";
+import Answers from "./Answers.astro";
+import Race from "./Race.astro";
+import CommitFate from "./CommitFate.astro";
+import Note from "./Note.astro";
+import Outage from "./Outage.astro";
+import Rail from "./Rail.astro";
+import Sixteen from "./Sixteen.astro";
+import Glyph from "./work/Glyph.astro";
+import { render } from "astro:content";
+import { articles, KINDS, PATH } from "../lib/writing";
+import { localizedPath, type Locale } from "../lib/i18n";
+import "../styles/case.css";
+import "../styles/reading.css";
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+const { locale, slug } = Astro.props,
+  es = locale === "es";
+const posts = await articles(locale);
+const index = posts.findIndex((p) => p.entry.id === slug);
+const { entry, date, displayDate, kind, minutes } = posts[index];
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2);
+const next = posts.find(
+  (p) => p.entry.id === PATH[(PATH.indexOf(slug) + 1) % PATH.length],
+)!;
+const archive = localizedPath(locale, "/writing");
+const components = {
+  BookingGate,
+  CommitFate,
+  Note,
+  Outage,
+  Sixteen,
+  Race,
+  Answers,
+};
+---
+
+<Site
+  locale={locale}
+  title={`${entry.data.title} · Alejandro Alvarado`}
+  description={entry.data.summary}
+  routePath={`/writing/${slug}`}
+  published={date}
+  markdown
+>
+  <main id="content" class="wrap reader">
+    <article>
+      <header class="opening">
+        <div>
+          <a class="go" href={archive}>{es ? "Escritos" : "Writing"}</a>
+          <h1>{entry.data.title}</h1>
+          <p>
+            {KINDS[kind][locale]} ·{" "}
+            <time datetime={date.toISOString()}>{displayDate}</time>{" "}
+            · {minutes} min ·{" "}
+            <a href={`${archive}/${slug}.md`}>Markdown</a>
+          </p>
+        </div>
+        <Glyph of={slug} drive="play" />
+      </header>
+      <div class="reading">
+        {
+          sections.length > 2 && (
+            <Rail
+              label={es ? "En esta página" : "On this page"}
+              sections={sections}
+            />
+          )
+        }
+        <div class="prose"><Content components={components} /></div>
+      </div>
+    </article>
+    <a class="onward" href={`${archive}/${next.entry.id}`}>
+      <Glyph of={next.entry.id} drive="hover" />
+      <span>
+        <small>{es ? "Para seguir" : "Read next"}</small>
+        <h2>{next.entry.data.title}</h2>
+        <span class="open">{next.opening}</span>
+      </span>
+    </a>
+  </main>
+</Site>

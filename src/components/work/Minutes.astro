@@ -1,0 +1,17 @@
+---
+import "../../styles/replicas.css";
+import { getPages } from "../../data/pages";
+import type { Locale } from "../../lib/i18n";
+
+const [value, label, alt] = getPages(
+  (Astro.currentLocale ?? "es") as Locale,
+).minutes;
+---
+
+<div class="minutes">
+  <div class="dots" role="img" aria-label={alt}></div>
+  <p><strong>{value}</strong>{label}</p>
+</div>
+<script>
+  import "../../scripts/demos.js";
+</script>

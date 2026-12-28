@@ -1,0 +1,72 @@
+---
+import { race } from "../../data/evidence";
+const es = Astro.currentLocale !== "en";
+const text: Record<string, [string, string]> = es
+  ? {
+      "check-then-insert": [
+        "Consultar y después guardar",
+        "Las dos conexiones ven la hora libre antes de que la otra escriba.",
+      ],
+      "lock-conversation": [
+        "Bloquear la conversación",
+        "Cada paciente bloquea su propia fila. Nadie espera a nadie.",
+      ],
+      "exclusion-constraint": [
+        "Una restricción en la tabla",
+        "PostgreSQL rechaza la segunda escritura si el horario se cruza.",
+      ],
+    }
+  : {
+      "check-then-insert": [
+        "Check, then save",
+        "Both connections see the hour as free before the other one writes.",
+      ],
+      "lock-conversation": [
+        "Lock the conversation",
+        "Each patient locks their own row. Nobody waits for anybody.",
+      ],
+      "exclusion-constraint": [
+        "A constraint on the table",
+        "PostgreSQL refuses the second write when the times overlap.",
+      ],
+    };
+const unit = es ? "horarios con dos pacientes" : "hours with two patients";
+const slots = Array.from({ length: race.slots }, (_, i) => i);
+---
+
+<div class="broad" id="race">
+  <div class="race">
+    {
+      race.results.map((r) => (
+        <div>
+          <svg
+            viewBox="0 0 250 80"
+            role="img"
+            aria-label={`${r.twice.length} ${unit}`}
+          >
+            {slots.map((i) => (
+              <rect
+                x={(i % 25) * 10}
+                y={Math.floor(i / 25) * 10}
+                width="7"
+                height="7"
+                class:list={{ twice: (r.twice as number[]).includes(i + 1) }}
+              />
+            ))}
+          </svg>
+          <strong>{r.twice.length}</strong>
+          <h3>{text[r.name][0]}</h3>
+          <p>{text[r.name][1]}</p>
+        </div>
+      ))
+    }
+  </div>
+  <p class="note">
+    {
+      es
+        ? `${race.attempts} intentos, ${race.connections} conexiones, PostgreSQL ${race.postgres}. Cada cuadro es una hora.`
+        : `${race.attempts} attempts, ${race.connections} connections, PostgreSQL ${race.postgres}. Each square is an hour.`
+    }{" "}
+    <code>node experiments/booking-race/run.mjs</code>
+  </p>
+</div>

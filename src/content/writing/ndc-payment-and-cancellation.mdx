@@ -1,0 +1,41 @@
+---
+title: "Paying and cancelling used the same message"
+date: "2026-11-16"
+summary: "At Air Europa, OrderChangeRQ served two operations. The one that already worked had to keep working."
+themes: [backend, integrations, ndc, ai]
+kind: story
+---
+
+I implemented payment first: an amount, a currency, a payment method and, at the end, a ticket. Then another request came in: being able to cancel orders nobody had paid for. I looked up the message in the standard and it was the same one. `OrderChangeRQ`.
+
+So I reused it. Same name, same route, a couple of conditions inside. In my first version, paying and cancelling lived in the same operation.
+
+## What the review saw
+
+The team reviewed it and we split them. It wasn't a matter of taste.
+
+One of them put a finger on the response on the screen and asked: “If this says it went well, does the passenger fly or not?”. I went quiet. I had the code in front of me, I had written it that week, and I couldn't answer without reading three files.
+
+To the airline both things are “changing an order”. To whoever uses our engine they are opposites: one buys a trip and the other undoes it. If you share the operation, you also share the idea of success. A correct response could mean “ticket issued” or “order voided”, and the caller had to guess which.
+
+We ended up with two commands and two XML builders, even though the same message travels outside.<Note>Payment carries `PaymentFunctions`. Cancellation carries the order, its version and `CancelUnpaidOrder` inside `ChangeOrderChoice`.</Note>
+
+Think of who reads that response. On the other side there is an agency with a customer on the phone, and a screen that says “operation successful”. Which one? If the customer wanted to cancel and you have just confirmed the trip, the message was technically correct. They won't care about technically.
+
+## Borrowed vocabulary
+
+When you integrate with someone bigger than you, you inherit their words. They arrive in the documentation, they show up in your variables, and one day your team says “do an OrderChange” in a meeting and nobody wonders what it means any more.
+
+Eric Evans proposed putting a layer in the middle that translates, so that someone else's model doesn't move into your house.<Note>He called it an anticorruption layer, in _Domain-Driven Design_, from 2003.</Note> The name sounds exaggerated until it happens to you. The provider's words are meant for the provider, who serves hundreds of different systems and needs broad messages. Yours will be read by someone at six in the evening, trying to understand why an order was not cancelled. That's why in our code one operation is called pay and the other is called cancel, and nobody needs to have read the standard to know what they do.
+
+## Twelve dollars
+
+Testing payment turned up another difference of the same kind. The sandbox answered 466, “Prices differ”. The amount on screen was right, and so was the one the airline expected. They were two prices: ours included the web fee, and they only wanted to charge their fare.
+
+You can [take that fee out yourself](/en/work/ndc) and watch the payment go through.
+
+## What I tested
+
+An unpaid order came back as `CANCELLED`. An order with an issued ticket answered that it couldn't confirm the cancellation, and that was right: refunding a paid ticket is another operation. And I tested payment again, which was the thing that could not break.
+
+I used AI on this work. For another change like it, before asking it to add something I would show it what already exists and ask what must not change. A repeated name confuses it just as it confused me.

@@ -1,0 +1,23 @@
+---
+import Range from "./Range.astro";
+const es = Astro.currentLocale !== "en";
+---
+
+<figure class="play sixteen" id="sixteen">
+  <div class="pair">
+    <div class="square px" aria-hidden="true"></div>
+    <canvas
+      role="img"
+      aria-label={es
+        ? "El agujero negro dibujado con esos números"
+        : "The black hole drawn with those numbers"}></canvas>
+  </div>
+  <label>
+    <span>{es ? "Luz" : "Light"}</span>
+    <Range min="0" max="16" step="0.25" value="7" />
+    <output class="px">7</output>
+  </label>
+</figure>
+<script>
+  import "../scripts/plays.js";
+</script>

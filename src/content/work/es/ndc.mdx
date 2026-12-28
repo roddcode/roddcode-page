@@ -1,0 +1,35 @@
+## El motor ya existía
+
+En 2026 entré a Tech-House para trabajar en Expertia Travel, una plataforma donde las agencias buscan y reservan vuelos. El motor ya hablaba con otros proveedores y lo mantenía un equipo. Me tocó sumar a Air Europa.
+
+NDC es el estándar con el que las aerolíneas venden directo a las agencias. Air Europa lo ofrece a través de PROS, con mensajes SOAP. Sí, SOAP, en 2026. Escribí a mano lo que arma y lo que lee cada XML.
+
+## Siete operaciones
+
+AirShopping, OfferPrice, OrderCreate, OrderRetrieve, OrderChange, OrderCancel y UpSell. Con cuatro se hace una compra. Avanza desde la pantalla de la agencia y mira qué sale por debajo:
+
+<NdcFlow />
+
+Cada respuesta había que traducirla a lo que el motor ya entendía: equipaje, tipos de tarifa, códigos de edad y viajes con varios tramos.
+
+## Dos precios para el mismo vuelo
+
+El pago fallaba en el sandbox con un 466, «Prices differ». El motor enviaba el total que veía el pasajero, con el cargo de la web incluido. La aerolínea esperaba solo su tarifa. Los dos precios eran correctos y el pago no pasaba.
+
+<FareBar />
+
+Pagar y cancelar también compartían mensaje. Lo cuento en [este artículo](/writing/ndc-payment-and-cancellation).
+
+## El 490 estaba en el sobre
+
+Otro error, el 490, no tenía que ver con los datos del vuelo. La carta estaba bien y el sobre no: la envoltura de `DataLists` iba mal armada. Corregí la estructura y el error desapareció.
+
+Para encontrar errores así dejé un rastro por transacción con Serilog, Grafana y Loki, y guardé los mensajes completos en Azure Blob.
+
+## Cuatro repositorios y un ingeniero
+
+Aparte de la integración, había cuatro repositorios en .NET Core 3.1 y .NET 6 que tenían que llegar a .NET 10. El ingeniero era yo. Eran el motor de vuelos, su backend, los gastos y las emisiones.
+
+Una migración sale bien cuando nadie se da cuenta. Puse .NET 6 y .NET 10 a responder lo mismo y comparé: 50 de 50 endpoints GET devolvieron respuestas idénticas byte a byte, y pasaron las 17 pruebas funcionales. También probé crear, leer y borrar en la base. Los cuatro salieron a producción, igual que las siete operaciones.
+
+<Parity />

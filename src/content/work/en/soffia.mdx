@@ -1,0 +1,81 @@
+## An appointment that only existed in the chat
+
+A patient confirmed a slot that was already taken. The model answered “confirmed”. It was a very well written reply. All it lacked was being true: there was nothing in the database.
+
+SoffIA answers questions and books appointments over WhatsApp. I built it at CoreOS, and it was used by a dental clinic and an aesthetic clinic. Making it friendly took no work; models have friendliness to spare. The hard part was deciding what it was allowed to treat as true.
+
+Try it: two people ask for the same time, almost at once.
+
+<SoffiaDemo explain />
+
+## Asking nicely
+
+The first thing anyone tries is the prompt: “don't confirm without checking”. It works almost every time, and a clinic's calendar can't work almost every time.
+
+Then I wrote a state machine by hand, glued to SoffIA's schema. It worked, so I wrote it again for another client. On a third project I decided to be sensible and used a framework, until I needed to limit repeated calls and ended up overriding one of its internal classes. The fourth was [a library](/en/writing/fourth-time-fsm-library), which I have since retired. What stayed in SoffIA is the idea: states with names and a list of what can be done in each one.
+
+## Who answers each question
+
+| Question                                | Who answers          |
+| --------------------------------------- | -------------------- |
+| What did the patient mean?              | The model            |
+| What can it do right now?               | The state machine    |
+| Do the date and the service make sense? | A Zod schema         |
+| Is the slot still free?                 | PostgreSQL, on write |
+
+The conversation can only move along these paths:
+
+```typescript
+const VALID_TRANSITIONS = {
+  idle: ["identity_check"],
+  identity_check: ["service_selection"],
+  service_selection: ["availability_query"],
+  availability_query: ["booking_confirmation"],
+  booking_confirmation: ["payment_pending", "idle"],
+  payment_pending: ["idle"],
+};
+```
+
+While identity is being checked, the model cannot see the booking tool. Hiding it is not enough, though: a provider can still return a call nobody offered. So every tool reads the state again before writing, and the transition locks that conversation’s row with `FOR UPDATE`. If two messages land together, the second one waits and reads what the first one left. That lock only orders messages within one conversation. When two different patients ask for 10:30, the backend still has to check availability when saving the booking.
+
+## Two hundred hours, twenty connections
+
+I had twenty connections book at random in one doctor's calendar and counted how many hours ended up with two patients.
+
+<BookingRace />
+
+Locking the conversation barely helps: there are two patients, so each one locks their own and both get through. In SoffIA, the function that saves the appointment locks and checks the resources inside the same transaction. Its test fires two requests at once for the same machine and checks that a single appointment is left.
+
+## What never reaches the model
+
+- **A medical emergency** goes to a person over Telegram. The model takes about 8 seconds, and there that is too long.
+- **A minor** pauses the booking until a guardian confirms.
+- **Automated messages** and other bots are dropped without spending a token.
+
+These are code rules that run in under 5 ms. There is no intelligence in them, which is why I can read them, test them and argue about them with the clinic.
+
+<Shot of="inbox" />
+
+## Seven conversations, three times each
+
+A model can get it right once and miss the next time. So I repeat each case three times and check, in code, what it said and what ended up in the database.
+
+<Evals />
+
+I also evaluate whole conversations with assisted human votes. In a round of 40, 17 were good enough.
+
+## Friday, five in the afternoon
+
+The WhatsApp API picked the busiest hour to return 503 errors for 20 minutes. There was no queue and no retry, so those messages were lost, and the clinic lost at least three leads that afternoon.
+
+Since then, sends wait and try again, a circuit breaker stops insisting when the service is down, and a queue keeps what comes in. I wrote up [the details in an article](/en/writing/network-asymmetry).
+
+## A validator that was too strict
+
+The identifier check was stricter than it needed to be and rejected a legitimate customer, whose ID came from an older format. I changed the rule to accept its canonical form and added regression tests for the formats already in use. Validation can also break something that worked.
+
+## What changed at the clinic
+
+At the aesthetic clinic, the first reply went from 47 minutes to under 10 seconds, and no-shows dropped from 25% to 12%.
+
+<Shot of="soffia" />

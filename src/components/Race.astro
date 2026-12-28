@@ -1,0 +1,84 @@
+---
+import Range from "./Range.astro";
+const es = Astro.currentLocale !== "en";
+const modes = es
+  ? [
+      "Consultar y guardar",
+      "Bloquear la conversación",
+      "Bloquear al médico",
+      "Una regla en la tabla",
+    ]
+  : [
+      "Check, then save",
+      "Lock the conversation",
+      "Lock the doctor",
+      "A rule on the table",
+    ];
+const text = es
+  ? {
+      label: "Marco escribe",
+      after: "s después",
+      twice: "Los dos tienen las 10:30.",
+      asked: "Marco vio la hora ocupada y eligió otra.",
+      waited: "Marco esperó {n} s. Una sola cita.",
+      refused: "La tabla rechazó a Marco. Una sola cita.",
+    }
+  : {
+      label: "Marco writes",
+      after: "s later",
+      twice: "They both have 10:30.",
+      asked: "Marco saw the hour taken and chose another.",
+      waited: "Marco waited {n} s. A single booking.",
+      refused: "The table turned Marco away. A single booking.",
+    };
+const legend = es
+  ? [
+      ["ask", "pregunta"],
+      ["think", "decide"],
+      ["wait", "espera"],
+      ["save", "guarda"],
+      ["no", "rechazado"],
+    ]
+  : [
+      ["ask", "asks"],
+      ["think", "decides"],
+      ["wait", "waits"],
+      ["save", "saves"],
+      ["no", "turned away"],
+    ];
+---
+
+<figure class="play duel" id="duel" data-text={JSON.stringify(text)}>
+  <div class="modes" role="group" aria-label={es ? "Estrategia" : "Strategy"}>
+    {
+      modes.map((m, i) => (
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"}>
+          {m}
+        </button>
+      ))
+    }
+  </div>
+  <div class="lanes" aria-hidden="true">
+    <span>Lucía</span><div class="lane"></div>
+    <span>Marco</span><div class="lane"></div>
+  </div>
+  <p class="keys" aria-hidden="true">
+    {
+      legend.map(([kind, name]) => (
+        <span>
+          <i class={kind} />
+          {name}
+        </span>
+      ))
+    }
+  </p>
+  <label>
+    <span>{text.label}</span>
+    <Range min="0" max="12" step="1" value="3" />
+    <span><output class="px">3</output> {text.after}</span>
+  </label>
+  <p class="score" aria-live="polite"></p>
+</figure>
+<script>
+  import "../scripts/plays.js";
+</script>

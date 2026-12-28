@@ -1,0 +1,32 @@
+---
+// One viewer per page. It opens any `Shot` without leaving the text.
+import "../styles/viewer.css";
+import { getPages } from "../data/pages";
+import type { Locale } from "../lib/i18n";
+import PixelIcon from "./PixelIcon.astro";
+
+const { viewer: t } = getPages(
+  (Astro.currentLocale ?? "es") as Locale,
+).casePage;
+---
+
+<dialog class="viewer" aria-label={t.label}>
+  <div class="shade"></div>
+  <div class="view"></div>
+  <p class="caption"></p>
+  <div class="tools">
+    <button type="button" data-do="out" aria-label={t.out}
+      ><PixelIcon name="minus" /></button
+    >
+    <output>100%</output>
+    <button type="button" data-do="in" aria-label={t.in}
+      ><PixelIcon name="plus" /></button
+    >
+    <button type="button" data-do="close" aria-label={t.close} autofocus
+      ><PixelIcon name="close" /></button
+    >
+  </div>
+</dialog>
+<script>
+  import "../scripts/viewer.js";
+</script>

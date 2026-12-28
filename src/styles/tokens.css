@@ -1,0 +1,85 @@
+/* Every shared decision. DESIGN.md explains them; /system shows them in dev. */
+:root {
+  /* Color, night */
+  --bg: #131118;
+  --fg: #f3f2ed;
+  --dim: #b3aeb9;
+  --line: #3d3847;
+  --card: #1a1720;
+  --lift: #221f2a;
+  --accent: #f591ca;
+  --on-accent: #1c0c22;
+  /* Dots that are off but still have to be seen: 3:1 on the page. */
+  --dot: #7d7686;
+
+  /* Type */
+  --sans: "Host Grotesk Variable", system-ui, sans-serif;
+  --mono: "Departure Mono", monospace;
+  --t-1: clamp(34px, 3.7vw, 50px);
+  --t-2: clamp(24px, 2.1vw, 29px);
+  --t-3: 20px;
+  --read: 19px;
+  --body: 17px;
+  --small: 15px;
+
+  /* Letters per line stay near 70: both are 34 times their text size. */
+  --measure: 578px;
+  --measure-read: 646px;
+  /* Margin notes. */
+  --aside: 250px;
+
+  /* Space: nine steps, plus a hairline between pixels. */
+  --s-0: 2px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --chapter: clamp(64px, 12vh, 128px);
+  --column: 24px;
+
+  /* Shape: surfaces are round, things drawn with pixels are square. */
+  --r-1: 4px;
+  --r-2: 8px;
+  --r-3: 12px;
+  --cell: 4px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --fast: 0.18s;
+  --calm: 0.3s;
+
+  /* Layers above the page */
+  --z-rail: 6;
+  --z-header: 12;
+  --z-skip: 30;
+  color-scheme: dark;
+}
+.light {
+  /* Air instead of paper: every neutral leans to the ocean's hue. */
+  --bg: #f4f8fb;
+  --fg: #101a21;
+  --dim: #52616b;
+  --line: #d5dfe6;
+  --card: #f4f8fb;
+  --lift: #e8eff4;
+  /* The ocean of the daytime sky. */
+  --accent: #0b6a99;
+  --on-accent: #fbfdff;
+  --dot: #7c8a93;
+  color-scheme: light;
+}
+/* Screens that can show more color get more light, not another color. */
+@media (color-gamut: p3) {
+  :root {
+    --accent: oklch(0.78 0.165 346);
+  }
+  .light {
+    --accent: oklch(0.5 0.128 239);
+  }
+}

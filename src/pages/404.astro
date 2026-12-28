@@ -1,0 +1,87 @@
+---
+import Glyph from "../components/work/Glyph.astro";
+import { getPages } from "../data/pages";
+import { cvFor } from "../data/site";
+import Site from "../layouts/Site.astro";
+import "../styles/reading.css";
+
+// The host serves one file for every missing address, so both languages travel
+// in it and the address picks one before the first paint.
+const copy = [
+  {
+    lang: "es",
+    title: "Esta página no está.",
+    body: "Puede que haya cambiado de dirección, o que el enlace venga de una versión vieja del sitio. El agujero negro del inicio lo niega todo.",
+    links: [
+      ["/", "Ir al inicio"],
+      ["/work", "Trabajo"],
+      ["/writing", "Escritos"],
+    ],
+  },
+  {
+    lang: "en",
+    title: "This page isn't here.",
+    body: "It may have moved, or the link may come from an old version of the site. The black hole on the home page denies everything.",
+    links: [
+      ["/en", "Go home"],
+      ["/en/work", "Work"],
+      ["/en/writing", "Writing"],
+    ],
+  },
+];
+---
+
+<Site
+  title="404 · Alejandro Alvarado"
+  description="Esta página no está. This page isn't here."
+  locale="es"
+  routePath="/"
+  missing
+>
+  <main
+    id="content"
+    class="wrap lost"
+    data-nav={JSON.stringify({ ...getPages("en").nav, file: cvFor("en") })}
+  >
+    <Glyph of="network-asymmetry" drive="play" />
+    {
+      copy.map(({ lang, title, body, links }) => (
+        <div lang={lang}>
+          <h1>{title}</h1>
+          <p>{body}</p>
+          <p class="acts">
+            {links.map(([href, text], i) => (
+              <a class={i ? "go" : "btn solid"} href={href}>
+                {text}
+              </a>
+            ))}
+          </p>
+        </div>
+      ))
+    }
+  </main>
+  <script>
+    // The header is built in Spanish; an English address gets its own.
+    if (document.documentElement.lang === "en") {
+      const nav = JSON.parse(
+        document.querySelector<HTMLElement>(".lost")!.dataset.nav!,
+      );
+      const [home, work, writing, cv, lang] =
+        document.querySelectorAll<HTMLAnchorElement>("header.wrap a");
+      home.href = "/en";
+      Object.assign(work, { href: "/en/work", textContent: nav.work });
+      Object.assign(writing, { href: "/en/writing", textContent: nav.writing });
+      cv.href = nav.file;
+      Object.assign(lang, {
+        href: "/",
+        lang: "es",
+        hreflang: "es",
+        textContent: nav.other,
+        ariaLabel: nav.otherLabel,
+      });
+      lang.closest("nav")!.ariaLabel = nav.label;
+      document.querySelector(".mode")!.ariaLabel = nav.mode;
+      document.querySelector(".skip")!.textContent = "Skip to content";
+    }
+  </script>
+</Site>

@@ -1,0 +1,82 @@
+---
+title: "Dejé de pedirle a la IA que decida"
+summary: "El modelo entiende «mañana a las diez». Entre esa frase y una cita hay una escritura que todavía puede fallar."
+---
+
+Un paciente pidió una cita. El modelo, con muchas ganas de ayudar, empezó a confirmar: nombre, servicio, hora. No revisó si esa persona ya estaba registrada. La reserva quedó a nombre de alguien que no existía en la base.
+
+Me enteré porque la recepcionista buscó el nombre para llamarlo y no salió nadie. «¿Y este quién es?», me escribió, con una captura del chat. La conversación era impecable. Hasta le había deseado un buen fin de semana.
+
+Lo primero que uno prueba es corregir el prompt. «Antes de confirmar, verifica la identidad.» Ayuda. Pero una instrucción es un pedido, y el modelo a veces encuentra la manera de no hacerte caso con mucha educación.
+
+## Dos trabajos distintos
+
+Lo que me ayudó fue separar dos cosas que yo tenía mezcladas. Entender a una persona que escribe «mejor el otro martes» es un trabajo. Decidir si ese martes está libre es otro. El modelo es muy bueno en el primero y no tiene cómo saber el segundo.
+
+Así que ahora el modelo conversa y propone. La aplicación revisa si tiene sentido reservar en ese punto de la conversación. Y la base de datos tiene la última palabra sobre lo que quedó guardado.
+
+<BookingGate />
+
+Piensa en alguien que escribe «mañana a las diez» a las doce y media de la noche. ¿Qué día es mañana? Para la base de datos el día ya cambió. Para la persona, que todavía no se ha acostado, mañana es dentro de unas horas. Cualquiera que atienda un teléfono lo entiende sin pensarlo, y el modelo también puede preguntar «¿te refieres a hoy viernes?».
+
+Ahora dale la vuelta. Dos personas piden las diez al mismo tiempo. Ninguna cantidad de comprensión ayuda ahí. No hay nada que interpretar: hay un solo lugar y alguien tiene que llevar la cuenta.<Note>Cómo llevarla sin equivocarse da para otro texto: [Dos pacientes, una hora](/writing/two-patients-one-slot).</Note>
+
+## Una frase no tiene casillas
+
+Con la identidad resuelta apareció otro hueco, más difícil de ver. Otro paciente recibió su confirmación: nombre, servicio, viernes a las diez. Y la reserva no se guardó.
+
+Leí ese mensaje tres veces. Buscaba una hora mal, un nombre cambiado, algo. Al final lo leí en voz alta, como si fuera el paciente, y cuando llegué al punto me salió solo: «¿con quién?».
+
+Faltaba el médico. En los argumentos de la herramienta `doctorId` era `null`. El prompt nunca dijo que fuera obligatorio, así que el modelo hizo lo que hace cuando le falta algo: siguió. La base de datos no.
+
+Un formulario de papel te muestra lo que falta. Hay una casilla en blanco, y el blanco se ve desde lejos. Una frase no tiene casillas. «Tu cita es el viernes a las diez» suena completa, y para que alguien note la ausencia tiene que saber de antemano que ahí iba un médico. Los modelos escriben frases. Ese es su talento, y por eso sus errores cuestan de ver: no dejan huecos.
+
+Ahora la herramienta declara sus casillas. Si una llega vacía, la llamada se rechaza antes de que corra mi función.
+
+```typescript
+const bookAppointment = tool({
+  description: "Book a confirmed appointment slot",
+  inputSchema: z.object({
+    patientId: z.string().uuid(),
+    doctorId: z.string().uuid(),
+    serviceId: z.string().uuid(),
+    startTime: z.string().datetime({ offset: true }),
+  }),
+  execute: createAppointment,
+});
+```
+
+El rechazo dice qué campo falta y el agente lo convierte en una pregunta que cualquiera entiende: «¿con qué doctor te gustaría atenderte?». El paciente nunca se entera de que hubo un error. Para él fue solo la siguiente pregunta.
+
+## Leer otra vez antes de escribir
+
+Mientras se verifica la identidad, el modelo ni siquiera recibe la herramienta de reservar. Es más tranquilo que prohibírsela: en el prompt no queda ninguna función sobre la que discutir.
+
+Eso tampoco la cierra con llave. El proveedor puede devolver una llamada que nadie ofreció, y dos mensajes de la misma conversación pueden llegar casi juntos. Por eso cada herramienta vuelve a leer el estado antes de escribir.
+
+```sql
+SELECT current_state
+FROM conversations
+WHERE id = p_conversation_id
+FOR UPDATE;
+```
+
+Con esa línea el segundo mensaje espera y trabaja con lo que dejó el primero.
+
+## Lo que ni siquiera le pregunto
+
+Hay mensajes que prefiero que no interprete. Una urgencia médica pasa directo a una persona, porque el modelo tarda unos ocho segundos y ahí es demasiado. La reserva de un menor se detiene hasta que confirme su apoderado. Los mensajes automáticos de otros bots se descartan.
+
+Ninguna de esas decisiones necesita inteligencia. Necesita que alguien la haya tomado antes, con calma, y que se cumpla igual un martes al mediodía que un domingo a las tres de la mañana.
+
+## Quién contesta cuando sale mal
+
+Tardé en darme cuenta de que todo esto iba menos de precisión que de responsabilidad.
+
+Imagina que el modelo acierta siempre. Mil reservas, mil aciertos. Un día la clínica pregunta por qué un paciente tenía cita con un médico que estaba de vacaciones. Si decidió el modelo, solo puedo contestar que le pareció bien. Puedo volver a preguntarle y me dará una explicación convincente, escrita en ese momento, sobre algo que no recuerda haber hecho.
+
+Si decidió una regla, la busco. Está escrita, tiene fecha y tiene autor. Se la puedo leer a la clínica en voz alta, y ellos me pueden decir que está mal. Eso es lo que no quiero entregar: una decisión que nadie pueda discutir después.
+
+Casi siempre me toma cinco minutos encontrarla. Y puedo explicarle a la recepcionista quién era aquel paciente sin usar la palabra «alucinación».
+
+El modelo se quedó con el trabajo que hace mejor que cualquier código mío: entender lo que alguien quiso decir a las once de la noche, con faltas de ortografía y sin contexto.

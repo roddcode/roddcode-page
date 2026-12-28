@@ -1,0 +1,38 @@
+---
+import "../../styles/replicas.css";
+import { getPages } from "../../data/pages";
+import type { Locale } from "../../lib/i18n";
+
+const { fare } = getPages((Astro.currentLocale ?? "es") as Locale);
+---
+
+<div class="pay broad edge" id="fare">
+  <p class="row">
+    <span>{fare.sends}</span><output class="px" id="amount">$332</output>
+  </p>
+  <div class="track">
+    <div class="part fare-part">
+      <canvas aria-hidden="true"></canvas>
+      <b>{fare.fare}</b><span class="px">$320</span>
+    </div>
+    <div class="gap">
+      <button disabled class="part" id="fee" type="button" aria-pressed="true">
+        <b>{fare.fee}</b><span class="px">$12</span>
+      </button>
+    </div>
+  </div>
+  <div class="track">
+    <div class="want">
+      <b>{fare.expects}</b><span class="px">$320</span>
+    </div>
+  </div>
+  <div class="send">
+    <button disabled class="btn solid" id="send" type="button"
+      >{fare.send}</button
+    >
+    <p id="verdict" aria-live="polite">{fare.hint}</p>
+  </div>
+</div>
+<script>
+  import "../../scripts/demos.js";
+</script>

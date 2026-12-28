@@ -1,0 +1,36 @@
+---
+const es = Astro.currentLocale !== "en";
+const modes = es
+  ? ["Como estaba", "Con reintentos", "Con reintentos y cola"]
+  : ["As it was", "With retries", "With retries and a queue"];
+const text = es
+  ? {
+      all: "Mensajes, de 4:50 a 5:40",
+      lost: "perdidos",
+      late: "llegaron tarde",
+      down: "WhatsApp caído",
+    }
+  : {
+      all: "Messages, 4:50 to 5:40",
+      lost: "lost",
+      late: "arrived late",
+      down: "WhatsApp down",
+    };
+---
+
+<figure class="play outage" id="outage" data-text={JSON.stringify(text)}>
+  <div class="modes" role="group" aria-label={text.all}>
+    {
+      modes.map((m, i) => (
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"}>
+          {m}
+        </button>
+      ))
+    }
+  </div>
+  <canvas aria-hidden="true"></canvas>
+  <p class="score" aria-live="polite"></p>
+</figure>
+<script>
+  import "../scripts/plays.js";
+</script>

@@ -1,0 +1,80 @@
+---
+title: "La cuarta vez que hice la misma máquina de estados"
+summary: "Dos a mano, una peleando con un framework y una en npm que ya retiré."
+---
+
+La primera la escribí para SoffIA. El agente tenía que identificar al paciente, revisar horarios y confirmar, en ese orden, y a veces se saltaba un paso. Necesitaba poder decirle: en este momento solo existen estas herramientas. Hice una máquina de estados pegada al esquema de la base y al proveedor del modelo. Funcionó y no me importó que no sirviera para nada más. Era un solo producto.
+
+La segunda fue para un cliente. Otro rubro, otro modelo, otra base, el mismo problema: el agente llamaba a las herramientas en desorden. La escribí de nuevo desde cero. Separarla en una librería tomaba tiempo y el cliente necesitaba una entrega.
+
+La tercera vez me puse serio e instalé un framework. Fue cómodo hasta que quise frenar al agente cuando repetía llamadas. No había cómo, así que sobrescribí una clase interna. Desde ese día la dependencia empezó a decidir la arquitectura por mí.
+
+## Tres banderas
+
+Cuento cómo se llega ahí, porque nadie se levanta un día queriendo una máquina de estados. Se empieza con algo mucho más sano. En AI SDK 7 puedes decidir qué herramientas ve el modelo en cada paso:
+
+```typescript
+prepareStep: async () =>
+  verified
+    ? { activeTools: ["check_availability", "reserve"] }
+    : { activeTools: ["identify"] },
+```
+
+Se lee de corrido, y esa es su mejor virtud. Si tu agente solo separa una búsqueda de una escritura, quédate aquí y no instales nada. Tampoco lo mío.
+
+Después agregas `hasSlot`, porque no se puede cobrar sin horario. Después `paymentPending`. Cada bandera tiene sentido el día que la escribes, y cada una duplica las combinaciones. Con tres ya hay ocho. Con diez, más de mil. Algunas no deberían existir nunca: un pago pendiente de alguien a quien no has identificado. Nadie decidió permitirlo. Tampoco nadie dejó escrito que estuviera prohibido.
+
+En uno de esos proyectos tuve una línea con un comentario que decía `// esto no debería pasar`. Pasó un martes. Un paciente mandó la foto de su comprobante antes de elegir horario, el agente le agradeció el pago y le preguntó para qué día lo quería. Él contestó «eso mismo quería preguntarles».
+
+## La perilla
+
+Imagina un semáforo hecho con tres interruptores, uno por luz. Funciona, siempre que nadie se equivoque. Pero el aparato permite prender el rojo y el verde a la vez, y un día va a pasar, porque pudo pasar. Podrías escribir una regla que lo revise cada segundo. O podrías ponerle una perilla con tres posiciones. Con la perilla, rojo y verde a la vez deja de ser un error que hay que vigilar: no existe esa posición.
+
+Yaron Minsky lo resumió en una frase que se volvió casi un refrán entre programadores: haz que los estados ilegales no se puedan representar.<Note>La usaba para enseñar OCaml, donde el compilador te ayuda a cumplirla.</Note>
+
+Una máquina de estados es la perilla. Les pones nombre a las posiciones y escribes a cuál se puede pasar desde cada una. Las banderas desaparecen, y con ellas las combinaciones imposibles.
+
+## Abrir los tres proyectos a la vez
+
+En la cuarta abrí el código de los tres. Ver tu misma idea escrita tres veces, con tres nombres distintos, muestra qué era esencial y qué era circunstancia.
+
+Los tres tenían un archivo llamado `states.ts`. Los tres tenían, en algún rincón, el mismo comentario escrito con distintas palabras: esto se debería sacar de aquí.
+
+Quedó una sola pregunta. Dado el estado actual, ¿qué puede usar el modelo, y cuántas veces seguidas?
+
+```typescript
+const fsm = createFSM({
+  initialState: "TRIAGE",
+  states: ["TRIAGE", "BOOKING", "DONE"],
+  tools: {
+    TRIAGE: ["check_service", "check_availability"],
+    BOOKING: ["confirm", "invoice"],
+    DONE: [],
+  },
+  loopShield: { enabled: true, maxConsecutiveTools: 3 },
+});
+```
+
+Todo lo demás se fue: el esquema, el proveedor, los nombres de una clínica. Lo que sobrevivió lo publiqué en npm como [reactive-fsm](https://github.com/roddcode/reactive-fsm), sin dependencias.<Note>Las pruebas salieron casi todas de errores que ya había visto en producción. Son de los que aprendes a probar después de que te pasan.</Note>
+
+Lo que más me gusta de esa lista es que se la puedo mostrar a alguien que no programa. En la recepción de una clínica la leen de arriba abajo y me dicen «aquí falta uno». Eso nunca me pasó con un `if`.
+
+También cambia la conversación cuando algo falla. Antes preguntaba qué combinación de banderas pudo llevar al agente hasta ahí, y me ponía a reconstruir la tarde entera a partir de los registros. Ahora pregunto en qué estado estaba, que es una sola palabra.
+
+## Por qué no a la primera
+
+Si la hubiera sacado la primera vez, habría publicado las costumbres de SoffIA con nombre de librería. Con un caso no sabes qué es general. Con dos sospechas. Al tercero, cuando algo te estorba, recién ves la forma.
+
+Nos enseñan a sentir vergüenza de repetir código. Sandi Metz dice algo que me convence más: repetir sale mucho más barato que equivocarse de abstracción.<Note>Lo escribió en 2016, en [The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction).</Note> El código repetido molesta, pero es honesto. Se ve que está dos veces. Una mala abstracción se disfraza de orden, y el siguiente que llega le agrega un parámetro, y después otro, porque sacarla da miedo. A la vuelta de un año hay una función que recibe nueve cosas y nadie sabe explicar.
+
+Eso fue lo que me pasó con el framework. No era malo. Había sido pensado para otras repeticiones, no para las mías.
+
+## La quinta
+
+Hoy reactive-fsm está retirada. SoffIA ya no la usa y no te recomiendo instalarla.
+
+Visto rápido, son cuatro intentos para terminar sin nada. A mí me parece que es donde tenía que llegar. Mientras el problema era confuso necesité una librería que lo ordenara. Cuando por fin lo entendí, lo que quedaba era una lista de estados y de lo que se puede hacer en cada uno. Cabe en una pantalla. Para eso no hace falta una dependencia, ni siquiera la mía.
+
+Creo que muchas librerías nacen así, como la forma que tiene alguien de entender algo. Algunas le sirven después a otros. Otras le sirvieron a quien las escribió, y está bien dejarlas ir.
+
+La quinta vez la voy a escribir a mano, como la primera. Solo que ahora sé qué estoy escribiendo.

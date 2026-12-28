@@ -1,0 +1,616 @@
+@media (min-width: 901px) {
+  /* The disk fades before it reaches the introduction. */
+  .starfield canvas {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 12%) 52%, black 70%);
+  }
+}
+.hero {
+  min-height: min(68svh, 600px);
+  display: grid;
+  align-content: center;
+  position: relative;
+}
+.starfield {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(calc(68svh + 76px), 676px);
+  overflow: hidden;
+  touch-action: pan-y;
+  width: 100%;
+  cursor: pointer;
+}
+.hero {
+  pointer-events: none;
+}
+.intro h1,
+.intro p {
+  pointer-events: auto;
+}
+.starfield:focus-visible {
+  outline-offset: -6px;
+}
+#pause {
+  position: absolute;
+  right: var(--gutter);
+  top: 66px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  color: var(--dim);
+  display: grid;
+  place-items: center;
+}
+#pause:hover {
+  color: var(--fg);
+}
+#pause svg {
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+#pause:disabled,
+#pause:not([aria-pressed="true"]) path + path,
+#pause[aria-pressed="true"] path:first-child {
+  display: none;
+}
+.starfield canvas,
+footer > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.home .hero > * {
+  position: relative;
+  z-index: 2;
+  max-width: 33rem;
+}
+h1 b {
+  display: block;
+  font-weight: inherit;
+}
+/* Each line rises from its own edge. */
+@media (prefers-reduced-motion: no-preference) {
+  h1 b,
+  h1 span {
+    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  h1 span {
+    animation-delay: 0.09s;
+  }
+}
+@keyframes rise {
+  from {
+    clip-path: inset(0 0 100%);
+    translate: 0 100%;
+  }
+  to {
+    clip-path: inset(-20%);
+  }
+}
+h1 span {
+  display: block;
+  color: var(--dim);
+  font-size: var(--t-2);
+  letter-spacing: -0.02em;
+  margin-top: var(--s-2);
+}
+.hello {
+  margin-top: var(--s-5);
+  font-size: var(--t-3);
+  line-height: 1.55;
+}
+.hello a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color var(--fast);
+}
+.hello a:hover {
+  color: var(--accent);
+}
+.acts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-5);
+  flex-wrap: wrap;
+}
+.acts .btn + .btn {
+  margin-left: calc(-1 * var(--s-2));
+}
+/* Links wrap together, so none is left alone on a line. */
+.ways {
+  display: flex;
+  gap: var(--s-5);
+}
+.hero a {
+  pointer-events: auto;
+}
+.home section {
+  position: relative;
+  padding-top: var(--chapter);
+}
+.home #work {
+  padding-top: var(--s-8);
+}
+.project {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s-6) var(--s-7);
+  align-items: center;
+  margin-top: var(--s-6);
+}
+.project + .project {
+  margin-top: var(--s-8);
+}
+.about h3 {
+  font-size: var(--t-2);
+}
+.about h3 a {
+  transition: color var(--fast);
+}
+.about h3 a:hover {
+  color: var(--accent);
+}
+.role {
+  color: var(--dim);
+  font-size: var(--small);
+  margin: var(--s-1) 0 var(--s-4);
+}
+.role + p {
+  font-weight: 600;
+  margin-bottom: var(--s-2);
+}
+.result {
+  margin: var(--s-4) 0 var(--s-3);
+  color: var(--dim);
+}
+.result strong {
+  display: block;
+  font-weight: 400;
+  font-size: var(--t-2);
+  line-height: 1.3;
+  color: var(--fg);
+}
+.artifact {
+  min-width: 0;
+}
+.all {
+  margin-top: var(--s-7);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: var(--s-5) var(--s-5);
+  align-items: start;
+}
+.split > h2 {
+  line-height: 1.3;
+}
+.split > div > h2 {
+  line-height: 1.3;
+}
+.after {
+  margin-top: var(--s-4);
+  color: var(--dim);
+}
+.after a {
+  color: var(--fg);
+}
+.jobs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 190px;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+}
+.jobs b {
+  font-weight: 600;
+}
+.jobs time {
+  text-align: right;
+  white-space: nowrap;
+}
+.jobs time,
+.jobs span {
+  color: var(--dim);
+}
+.posts a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-5);
+  padding: var(--s-3) 0;
+}
+.posts h3 {
+  font-size: var(--body);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  transition: color var(--fast);
+}
+.posts a:hover h3 {
+  color: var(--accent);
+}
+.posts time {
+  flex: none;
+  color: var(--dim);
+  font-size: var(--small);
+}
+.jobs,
+.posts {
+  margin-top: calc(-1 * var(--s-2));
+}
+.preview {
+  display: block;
+  width: calc(100% - var(--s-6));
+  height: 170px;
+  margin-top: var(--s-5);
+}
+.packs {
+  overflow-x: clip;
+  display: grid;
+  gap: var(--s-5);
+}
+.packs h3 {
+  font-size: var(--body);
+}
+.packs p {
+  color: var(--dim);
+}
+.packs .copy {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: fit-content;
+  padding: var(--s-2) 0;
+  font: var(--small) / 1.4 var(--mono);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.packs .copy-icon {
+  color: var(--dim);
+  transition: color var(--fast);
+}
+.packs .copy:hover,
+.packs .copy:hover .copy-icon,
+.packs .copy[data-done] .copy-icon {
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .packs .copy {
+    letter-spacing: -0.05em;
+  }
+}
+
+/* The sheets come apart in matrix order; then the check is written. */
+.copy-icon {
+  flex: none;
+  width: 16.5px;
+  height: 16.5px;
+  fill: currentColor;
+  shape-rendering: crispedges;
+}
+.copy-icon rect {
+  transition: opacity 1ms;
+}
+.copy-icon .check rect,
+[data-done] .copy-icon .sheets rect {
+  opacity: 0;
+}
+[data-done] .copy-icon .check rect {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-done] .copy-icon .sheets rect,
+  .copy-icon .check rect {
+    transition-delay: calc(var(--n) * 9ms);
+  }
+  [data-done] .copy-icon .check rect {
+    transition-delay: calc(130ms + var(--n) * 24ms);
+  }
+  .copy-icon .sheets rect {
+    transition-delay: calc(110ms + var(--n) * 9ms);
+  }
+}
+/* One address, two things to do with it. */
+.mail {
+  display: flex;
+  gap: var(--s-0);
+}
+.mail .btn:first-child {
+  border-radius: var(--r-2) 0 0 var(--r-2);
+}
+.mail .btn.copy {
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+  margin: 0;
+  border-radius: 0 var(--r-2) var(--r-2) 0;
+}
+.mail .btn.solid:hover {
+  transform: none;
+}
+.mail .btn:active .copy-icon {
+  scale: 0.85;
+}
+.bye {
+  margin-top: var(--s-2);
+  color: var(--dim);
+}
+
+footer {
+  margin-top: var(--chapter);
+  position: relative;
+  min-height: 104svh;
+  display: grid;
+  align-content: end;
+  padding-bottom: var(--s-7);
+  overflow: hidden;
+}
+footer .wrap {
+  width: 100%;
+}
+footer h2 {
+  font-size: var(--t-1);
+  letter-spacing: -0.05em;
+}
+footer h2 .px {
+  letter-spacing: -0.07em;
+}
+.mood {
+  margin-top: var(--s-3);
+  font-size: var(--t-3);
+  letter-spacing: -0.025em;
+  color: var(--dim);
+  max-width: 31em;
+  line-height: 1.35;
+}
+.sky {
+  position: absolute;
+  inset: 4% var(--gutter) auto auto;
+  width: min(44vw, 520px);
+  height: auto;
+  aspect-ratio: 5 / 3;
+  z-index: 1;
+  pointer-events: none;
+}
+.comet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+}
+.star {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+}
+.star.beside {
+  left: 31%;
+  top: 6px;
+}
+@media (max-width: 900px) {
+  .star.beside {
+    left: auto;
+    right: 0;
+    top: -10px;
+  }
+}
+.star:before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: var(--fg);
+  opacity: 0.5;
+  clip-path: polygon(
+    50% 0,
+    58% 42%,
+    100% 50%,
+    58% 58%,
+    50% 100%,
+    42% 58%,
+    0 50%,
+    42% 42%
+  );
+  transition:
+    transform 0.5s var(--ease),
+    opacity var(--calm),
+    background var(--calm);
+}
+.star:hover:before {
+  opacity: 1;
+  transform: scale(1.5) rotate(90deg);
+}
+.star.on:before {
+  background: var(--accent);
+  opacity: 1;
+  transform: scale(1.5);
+}
+.secret {
+  max-width: 620px;
+  margin-bottom: 58vh;
+  padding-top: 12vh;
+  outline: none;
+}
+.secret[hidden] {
+  display: none;
+}
+.secret h2 {
+  margin-bottom: var(--s-5);
+  font-size: var(--t-2);
+  letter-spacing: -0.035em;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 232px;
+  gap: var(--s-0);
+  font-family: var(--mono);
+  font-size: var(--t-3);
+  line-height: 56px;
+  text-align: center;
+}
+.matrix span {
+  background: var(--lift);
+  color: var(--dim);
+  transition: background var(--fast);
+}
+.matrix .on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.secret .dial {
+  width: 232px;
+  margin: var(--s-3) 0;
+}
+.secret p {
+  max-width: 29em;
+}
+.secret p + p {
+  margin-top: var(--s-4);
+}
+.secret p:last-child {
+  font-weight: 600;
+}
+
+.star.first {
+  left: 46%;
+  top: 110px;
+}
+@media (max-width: 900px) {
+  .star.first {
+    left: 4%;
+    top: 84px;
+  }
+  .preview {
+    display: none;
+  }
+  .starfield {
+    height: 32svh;
+  }
+  .hero {
+    min-height: 0;
+    padding-top: 29svh;
+  }
+  .project,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .hello {
+    font-size: var(--body);
+  }
+
+  .jobs li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-0) var(--s-4);
+  }
+  .jobs span {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .posts a {
+    flex-direction: column;
+    gap: var(--s-0);
+  }
+  .sky {
+    width: 78vw;
+    top: 30px;
+  }
+  .secret {
+    padding-top: calc(50vw + var(--s-7));
+    margin-bottom: 62vh;
+  }
+}
+
+.facts {
+  margin-top: var(--s-4);
+  font-size: var(--small);
+  color: var(--dim);
+}
+.legal-links {
+  display: flex;
+  gap: var(--s-5);
+  margin-top: var(--s-5);
+  font-size: var(--small);
+  color: var(--dim);
+}
+.legal-links a {
+  padding: var(--s-1) 0;
+}
+.legal-links a:hover {
+  color: var(--accent);
+}
+.home .hero .peek {
+  display: none;
+  position: absolute;
+  z-index: var(--z-rail);
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+  width: 372px;
+  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-3);
+  border-radius: var(--r-3);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 var(--s-3) var(--s-6) rgb(0 0 0 / 0.16);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 var(--s-1);
+  transition:
+    opacity var(--fast),
+    translate var(--fast) var(--ease),
+    visibility 0s var(--fast);
+}
+.home .hero .peek[data-side="bottom"] {
+  translate: 0 calc(-1 * var(--s-1));
+}
+.home .hero .peek[data-open] {
+  /* The introduction lets the pointer through to the sky; its card does not. */
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  translate: 0;
+  transition:
+    opacity var(--fast),
+    translate var(--fast) var(--ease),
+    left var(--calm) var(--ease),
+    top var(--calm) var(--ease);
+}
+.peek canvas {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+.peek p {
+  max-width: none;
+}
+.peek b {
+  display: block;
+  font-size: var(--t-3);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.peek span {
+  display: block;
+  font-size: var(--small);
+  line-height: 1.35;
+  color: var(--dim);
+}
+@media (hover: hover) and (min-width: 901px) {
+  .home .hero .peek {
+    display: grid;
+  }
+}

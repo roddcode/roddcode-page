@@ -1,0 +1,58 @@
+---
+// Two sheets that turn into a check, square by square. Decorative: the button
+// around it says what it copies.
+const SHEETS = [
+  "########...",
+  "#......#...",
+  "#......#...",
+  "#..########",
+  "#..#......#",
+  "#..#......#",
+  "#..#......#",
+  "####......#",
+  "...#......#",
+  "...#......#",
+  "...########",
+];
+const CHECK = [
+  "...........",
+  "...........",
+  ".........##",
+  "........##.",
+  ".......##..",
+  "##....##...",
+  ".##..##....",
+  "..####.....",
+  "...##......",
+  "...........",
+  "...........",
+];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const squares = (rows: string[]) =>
+  rows.flatMap((row, y) =>
+    [...row].flatMap((on, x) => (on === "#" ? [[x, y] as const] : [])),
+  );
+---
+
+<svg class="copy-icon" viewBox="0 0 11 11" aria-hidden="true">
+  <g class="sheets">
+    {
+      squares(SHEETS).map(([x, y]) => (
+        <rect
+          x={x}
+          y={y}
+          width="1"
+          height="1"
+          style={`--n:${BAYER[(y & 3) * 4 + (x & 3)]}`}
+        />
+      ))
+    }
+  </g>
+  <g class="check">
+    {
+      squares(CHECK).map(([x, y]) => (
+        <rect x={x} y={y} width="1" height="1" style={`--n:${x}`} />
+      ))
+    }
+  </g>
+</svg>

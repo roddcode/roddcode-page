@@ -1,0 +1,51 @@
+---
+title: "I asked PostgreSQL to COMMIT and it answered ROLLBACK"
+date: "2026-12-10"
+summary: "A transaction can end in three ways, and two of them look the same from your code."
+themes: [postgres, ai, architecture, reliability]
+kind: note
+---
+
+Try this on any PostgreSQL:
+
+```sql
+BEGIN;
+SELECT 1 / 0;
+COMMIT;
+```
+
+The division fails, as you'd expect. But look at what `COMMIT` answers. It doesn't raise an error. It says, quite calmly, `ROLLBACK`.
+
+The first time I saw it I thought I was in the wrong window. I ran it again, more slowly, as if speed had anything to do with it. It said the same. Then I opened my own code and started looking for the places where I took a `COMMIT` without an error as a yes. I stopped counting at the ninth.
+
+You asked it to save and it told you it didn't. If all your code asks is “was there an exception?”, it has just understood that everything went well.
+
+<CommitFate />
+
+## The third answer
+
+You think of two endings: it was saved or it wasn't. There is a third, and it is the most uncomfortable one. You send the `COMMIT`, the connection drops, and the answer never arrives.
+
+It may have been saved. It may not. From your side the two situations are identical, and no amount of code can tell them apart at that moment.
+
+It is a strange feeling for someone who programs. We are used to information existing and only needing to be looked up. Here it does exist, it is on the server, and you have to decide without it.
+
+## Two generals
+
+This problem comes with an old story. Two generals are camped on opposite hills, with the enemy in the valley. If they attack together, they win. If one attacks alone, he loses. They can only communicate through messengers who cross the valley, and sometimes get caught.
+
+The first sends word: we attack at dawn. Did it arrive? He doesn't know until an answer comes back. The second replies: agreed. Did that reply arrive? Now he is the one who doesn't know. He can ask for a confirmation of the confirmation, and so on all night. It has been proven that no number of messages leaves both of them completely certain.<Note>The problem was described in 1975 and Jim Gray gave it its generals in 1978.</Note>
+
+Your program and the database are those generals. `COMMIT` is the messenger. It almost always arrives, and that makes it easy to forget it crosses a valley. You can program for years without losing one, and the day one is lost it is somebody's payment.
+
+What people do in practice is more modest than certainty. Instead of making sure the message arrived exactly once, you make it not matter if it arrives twice.
+
+## What an agent would do
+
+A person who gets no answer hesitates. An AI agent tries again, because that is what it knows how to do. If the first attempt was saved, there are now two appointments.
+
+Checking beforehand whether the booking already exists is not enough: two retries can ask at the same time, both hear a “no”, and both save.
+
+What works is for the retry to carry the same identity as the original. A key born from the action and not from the attempt.<Note>The identifier the model generates for each call is no use here: it changes on every retry.</Note> The database stores that key along with the appointment, in the same transaction, and when it sees it a second time it returns the receipt it already had.
+
+I wrote a library for this and have since retired it: the idea fits in a unique key and a transaction. What I kept is a short rule: don't conclude that something went well because nobody complained. Read what they answered.

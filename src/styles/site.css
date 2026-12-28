@@ -1,0 +1,350 @@
+@import "./tokens.css";
+@import "./controls.css";
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 var(--body) / 1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+body {
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--t-1);
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+h2 {
+  font-size: var(--t-2);
+}
+h3 {
+  font-size: var(--t-3);
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+}
+p {
+  text-wrap: pretty;
+}
+a,
+button {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+ul,
+ol,
+dl {
+  padding: 0;
+  list-style: none;
+}
+dd {
+  margin: 0;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--r-1);
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.px {
+  font-family: var(--mono);
+  letter-spacing: -0.02em;
+}
+.dim {
+  color: var(--dim);
+}
+.wrap {
+  max-width: calc(1080px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  position: relative;
+}
+.go {
+  display: inline-block;
+  padding: var(--s-2) 0;
+  font-weight: 550;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 5px) /
+    100% 1px no-repeat;
+  transition:
+    background-size 0.4s var(--ease),
+    color var(--fast);
+}
+.go:hover {
+  background-size: 0 1px;
+  background-position: 100% calc(100% - 5px);
+  color: var(--accent);
+}
+.btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-2);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform var(--fast) var(--ease),
+    box-shadow var(--fast),
+    background var(--fast);
+}
+.btn:hover {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn.solid {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+.btn.solid:hover {
+  transform: translateY(-1px);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+body {
+  position: relative;
+}
+.wrap {
+  width: 100%;
+}
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: var(--z-skip);
+  background: var(--fg);
+  color: var(--bg);
+  padding: var(--s-3) var(--s-4);
+}
+.skip:not(:focus) {
+  transform: translateY(-150%);
+}
+header.wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: var(--s-2);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+  font-size: var(--small);
+}
+header > a {
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  font-size: var(--read);
+  padding: var(--s-2) 0;
+}
+nav {
+  display: flex;
+  gap: var(--s-5);
+  align-items: center;
+}
+nav a {
+  min-width: 24px;
+  text-align: center;
+  padding: var(--s-3) 0;
+  transition: color var(--fast);
+}
+nav a:hover,
+.mode:hover,
+nav [aria-current] {
+  color: var(--accent);
+}
+.mode {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(-1 * var(--s-3));
+  transition: color var(--fast);
+}
+.mode svg {
+  width: 22px;
+  height: 22px;
+}
+.pixel {
+  fill: currentColor;
+  stroke: none;
+  shape-rendering: crispEdges;
+}
+.lang {
+  font-weight: 600;
+}
+.moon-icon,
+.light .sun-icon {
+  display: none;
+}
+.light .moon-icon {
+  display: block;
+}
+@media (max-width: 760px) {
+  header {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+@media (max-width: 400px) {
+  header > a {
+    font-size: var(--body);
+  }
+  nav {
+    gap: var(--s-2);
+    font-size: var(--small);
+  }
+  .mode {
+    width: 36px;
+    margin-right: calc(-1 * var(--s-2));
+  }
+}
+/* Day and night change through the matrix; see theme.js. */
+.turning * {
+  view-transition-name: none !important;
+}
+.turning::view-transition-old(root),
+.turning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.turning::view-transition-new(root) {
+  mask-size: 16px 16px;
+  image-rendering: pixelated;
+}
+/* The case drawing travels from the list to its page. */
+@media (prefers-reduced-motion: no-preference) {
+  header.wrap {
+    view-transition-name: header;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.42s;
+    animation-timing-function: var(--ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  :before {
+    transition: none !important;
+  }
+}
+
+.trail {
+  position: relative;
+  isolation: isolate;
+}
+.trail > canvas {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -16px;
+  width: calc(100% + 32px);
+  height: 100%;
+  pointer-events: none;
+}
+/* The rest of the list steps back while you read one row. */
+.trail [data-row] {
+  transition: opacity var(--calm);
+}
+@media (hover: hover) {
+  .trail:has([data-row]:hover) [data-row]:not(:hover) {
+    opacity: 0.55;
+  }
+}
+
+/* The same light, on the border of anything you can operate. */
+.edge {
+  position: relative;
+}
+.edge:after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: var(--s-0);
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 0),
+    var(--accent),
+    transparent
+  );
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+}
+.edge:hover:after {
+  opacity: 1;
+  transition-duration: var(--fast);
+}
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+.btn:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(currentColor 1px, transparent 1.3px) 0 0 / 6px 6px;
+  mask: radial-gradient(
+    70px circle at var(--mx, 50%) var(--my, 50%),
+    black,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.btn:hover:after {
+  opacity: 0.32;
+  transition-duration: var(--fast);
+}

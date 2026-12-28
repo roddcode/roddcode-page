@@ -1,0 +1,147 @@
+---
+// The picture a link shows when it is shared. `pnpm social` photographs these
+// pages in development; visitors only ever get the PNG files in public/social.
+import "@fontsource-variable/host-grotesk/index.css";
+import "@fontsource/departure-mono/latin-400.css";
+import "../styles/site.css";
+import Glyph from "../components/work/Glyph.astro";
+import { LEGAL } from "../data/legal";
+import { getPages } from "../data/pages";
+import { getProjects } from "../data/portfolio/projects";
+import { SITE } from "../data/site";
+import { LOCALES, localizedPath } from "../lib/i18n";
+import { articles, KINDS } from "../lib/writing";
+
+export async function getStaticPaths() {
+  const all = await Promise.all(
+    LOCALES.map(async (lang) => {
+      const t = getPages(lang);
+      const cards = [
+        { page: "index", title: SITE.author, foot: "Backend & AI Engineer" },
+        { page: "work", title: t.workPage.title, of: "code-was-the-easy-part" },
+        { page: "writing", title: t.writing.title, of: "sixteen-numbers" },
+        ...(["privacy", "security"] as const).map((page) => ({
+          page,
+          title: LEGAL[page][lang].title,
+          of: "server-centric-state",
+        })),
+        ...getProjects(lang).map((p) => ({
+          page: `work/${p.slug}`,
+          title: t.titles[p.slug] ?? p.title,
+          of: p.slug,
+          foot: `${p.role}, ${p.period}`,
+        })),
+        ...(await articles(lang)).map((p) => ({
+          page: `writing/${p.entry.id}`,
+          title: p.entry.data.title,
+          of: p.entry.id,
+          foot: KINDS[p.kind][lang],
+        })),
+      ];
+      return cards.map(({ page, ...card }) => ({
+        params: { page: localizedPath(lang, page).slice(1) },
+        props: { lang, ...card },
+      }));
+    }),
+  );
+  return all.flat();
+}
+interface Props {
+  lang: string;
+  title: string;
+  of?: string;
+  foot?: string;
+}
+const { lang, title, of, foot } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head><meta charset="utf-8" /><title>{title}</title></head>
+  <body class:list={["card", { cover: !of, long: title.length > 44 }]}>
+    {
+      of ? (
+        <Glyph of={of} drive="play" cell={8} />
+      ) : (
+        <Fragment>
+          <button class="starfield">
+            <canvas />
+          </button>
+          <button id="pause" />
+        </Fragment>
+      )
+    }
+    <div>
+      <h1>{title}</h1>
+      {!of && <p class="role">{foot}</p>}
+    </div>
+    <footer>
+      <b>roddcode.com</b>{of && foot && <span>{foot}</span>}
+    </footer>
+    <script
+      id="live"
+      type="application/json"
+      set:html={JSON.stringify(getPages("es").live)}
+    />
+    {!of && <script>import "../scripts/sky.js";</script>}
+  </body>
+</html>
+<style is:global>
+  .card {
+    display: grid;
+    align-content: center;
+    width: 1200px;
+    height: 630px;
+    padding: 0 72px 40px;
+    overflow: hidden;
+  }
+  .card > div {
+    position: relative;
+    max-width: 600px;
+  }
+  .card h1 {
+    font-size: 76px;
+    line-height: 1.04;
+  }
+  .card.long h1 {
+    font-size: 58px;
+    line-height: 1.1;
+  }
+  .card .role {
+    margin-top: 16px;
+    font-size: 40px;
+    color: var(--dim);
+  }
+  .card footer {
+    position: absolute;
+    left: 72px;
+    bottom: 48px;
+    display: flex;
+    gap: 28px;
+    font-size: 28px;
+    color: var(--dim);
+  }
+  .card footer b {
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .card .glyph {
+    position: absolute;
+    right: 56px;
+    top: 135px;
+    width: 416px;
+    height: 360px;
+  }
+  .card .starfield {
+    position: absolute;
+    inset: 0;
+  }
+  .card .starfield canvas {
+    width: 1200px;
+    height: 630px;
+    mask-image: linear-gradient(90deg, #0000 44%, #000 66%);
+  }
+  .card #pause {
+    display: none;
+  }
+</style>

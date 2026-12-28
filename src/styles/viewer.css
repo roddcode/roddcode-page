@@ -1,0 +1,239 @@
+/* A real screen, mounted on the dots of the page. */
+.shot .zoom {
+  --px: 0.5;
+  --py: 0.5;
+  display: block;
+  position: relative;
+  padding: clamp(var(--s-2), 2.4vw, var(--s-6));
+  border-radius: var(--r-3);
+  background: var(--lift);
+  cursor: zoom-in;
+  isolation: isolate;
+}
+.shot .zoom:before,
+.shot .mat {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  --ink: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: conic-gradient(
+      from 270deg at var(--s-0) var(--s-0),
+      var(--ink) 90deg,
+      transparent 0
+    )
+    0 0 / 6px 6px;
+}
+/* The dots light up around the pointer. */
+.shot .mat {
+  --ink: var(--accent);
+  mask: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(0 0 0 / 75%),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.shot .print {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 var(--s-5) var(--s-7) calc(-1 * var(--s-5)) rgb(0 0 0 / 45%);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shot figcaption {
+  color: var(--dim);
+  font-size: var(--small);
+  line-height: 1.5;
+  margin-top: var(--s-3);
+  max-width: var(--measure);
+}
+.shot .cue {
+  position: absolute;
+  right: clamp(var(--s-4), 3.4vw, var(--s-7));
+  bottom: clamp(var(--s-4), 3.4vw, var(--s-7));
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-2);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: var(--small);
+  font-weight: 600;
+  transition:
+    background var(--fast),
+    color var(--fast);
+}
+.shot .cue svg {
+  width: 16px;
+  height: 16px;
+}
+/* The word slides out of the icon. */
+.shot .cue > span {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns var(--calm) var(--ease);
+}
+.shot .cue > span > span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.shot .cue > span > span:before {
+  content: "";
+  display: inline-block;
+  width: var(--s-2);
+}
+.shot .zoom:focus-visible .cue {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.shot .zoom:focus-visible .cue > span {
+  grid-template-columns: 1fr;
+}
+/* Touch would leave these on after the picture closes. */
+@media (hover: hover) {
+  .shot .zoom:hover .cue {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .shot .zoom:hover .cue > span {
+    grid-template-columns: 1fr;
+  }
+  .shot .zoom:hover .mat {
+    opacity: 1;
+    transition-duration: var(--fast);
+  }
+}
+/* The picture leans in toward the spot you are looking at. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shot img {
+    transition: transform 0.7s var(--ease);
+  }
+  .shot .zoom:hover img {
+    transform: translate(
+        calc((0.5 - var(--px)) * 5%),
+        calc((0.5 - var(--py)) * 5%)
+      )
+      scale(1.05);
+  }
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.viewer::backdrop {
+  background: none;
+}
+.viewer .shade,
+.viewer .view {
+  position: absolute;
+  inset: 0;
+}
+.viewer .shade {
+  background: var(--bg);
+}
+.viewer .view {
+  touch-action: none;
+  cursor: zoom-out;
+  user-select: none;
+}
+.viewer .view > * {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: var(--r-2);
+  box-shadow: 0 0 0 1px var(--line);
+  max-width: none;
+  cursor: zoom-in;
+}
+.viewer[data-close-up] .view,
+.viewer[data-close-up] img {
+  cursor: grab;
+}
+.viewer .view:active,
+.viewer .view:active img {
+  cursor: grabbing;
+}
+.viewer .ease > * {
+  transition: transform var(--calm) var(--ease);
+}
+.viewer .tools {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  display: flex;
+  align-items: center;
+  padding: var(--s-1);
+  border-radius: var(--r-3);
+  background: var(--lift);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.viewer button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-2);
+  transition:
+    color var(--fast),
+    background var(--fast);
+}
+.viewer button:hover {
+  color: var(--accent);
+  background: var(--bg);
+}
+.viewer button:disabled {
+  color: var(--dot);
+  background: none;
+}
+.viewer button:focus-visible {
+  outline-offset: -2px;
+}
+.viewer button svg {
+  width: 16px;
+  height: 16px;
+}
+.viewer output {
+  min-width: 52px;
+  text-align: center;
+  font: var(--small) var(--mono);
+}
+.viewer .caption {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0 auto;
+  padding: var(--s-4) var(--gutter) var(--s-5);
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  color: var(--dim);
+  font-size: var(--small);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  transition: opacity var(--fast);
+}
+.viewer[data-close-up] .caption {
+  opacity: 0;
+}

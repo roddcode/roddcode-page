@@ -1,0 +1,64 @@
+---
+import { marked } from "marked";
+import { LEGAL, LEGAL_UPDATED, type LegalPage } from "../data/legal";
+import { SITE } from "../data/site";
+import Site from "../layouts/Site.astro";
+import { localizedPath, type Locale } from "../lib/i18n";
+import "../styles/case.css";
+import "../styles/reading.css";
+interface Props {
+  locale: Locale;
+  page: LegalPage;
+}
+const { locale, page } = Astro.props;
+const { title, intro, sections } = LEGAL[page][locale];
+const other: LegalPage = page === "privacy" ? "security" : "privacy";
+const inline = (text: string) => marked.parseInline(text) as string;
+const date = new Date(LEGAL_UPDATED).toLocaleDateString(
+  locale === "es" ? "es-PE" : "en-US",
+  { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" },
+);
+---
+
+<Site
+  locale={locale}
+  routePath={`/${page}`}
+  title={`${title} · ${SITE.author}`}
+  description={intro}
+>
+  <main id="content" class="wrap reader legal">
+    <h1>{title}</h1>
+    <div class="prose">
+      <p>{intro}</p>
+      {
+        sections.map(({ title, body = [], rows }) => (
+          <>
+            <h2>{title}</h2>
+            {body.map((text) => (
+              <p set:html={inline(text)} />
+            ))}
+            {rows && (
+              <table>
+                <tbody>
+                  {rows.map(([what, where]) => (
+                    <tr>
+                      <th scope="row">{what}</th>
+                      <td set:html={inline(where)} />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </>
+        ))
+      }
+    </div>
+    <p class="updated">
+      {locale === "es" ? "Actualizado el" : "Updated"}{" "}
+      <time datetime={LEGAL_UPDATED}>{date}</time> ·{" "}
+      <a href={localizedPath(locale, `/${other}`)}
+        >{LEGAL[other][locale].title}</a
+      >
+    </p>
+  </main>
+</Site>

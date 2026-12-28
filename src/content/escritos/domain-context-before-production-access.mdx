@@ -1,0 +1,38 @@
+---
+title: "A los 18 borré un usuario y casi dejé a la empresa sin pruebas ante la SUNAT"
+summary: "El ticket decía «eliminar usuario». Nadie en la sala sabía qué había en ese buzón."
+---
+
+El ticket decía: «eliminar usuario, laptop reasignada». Tenía 18 años y llevaba tres meses en mi primer trabajo de desarrollo, en una empresa de logística. Abrí Active Directory, hice clic derecho y lo eliminé.
+
+Lo hice bien. Ese es el problema de esta historia: no hay un error que señalar. Seguí el procedimiento, tenía los permisos y el ticket estaba aprobado.
+
+## Lo que había en el buzón
+
+Ese usuario tenía un buzón de Exchange con conversaciones de importaciones en curso. En el Perú, la SUNAT puede revisar esas operaciones años después de cerradas.<Note>La SUNAT es la autoridad tributaria y aduanera del Perú.</Note> Si un auditor pide la correspondencia y el buzón ya se purgó, la empresa se queda sin con qué defenderse.
+
+Para mí eran correos de alguien que ya no usaba su laptop. Para la empresa eran evidencia fiscal. Las dos cosas estaban en el mismo lugar y el ticket solo mencionaba la laptop.
+
+Mi jefe pasó por mi sitio un rato después. No gritó. Me preguntó «¿y el correo?», y yo le contesté «¿qué correo?». Se quedó mirando la pantalla unos segundos, y en esos segundos entendí que yo había hecho algo que todavía no sabía qué era.
+
+No me despidieron. Pero me quedé pensando en algo incómodo: había hecho mi trabajo tal como me lo enseñaron, y mi trabajo pudo costarle una defensa legal a la empresa.
+
+## El permiso no viene con el significado
+
+Desde entonces reconozco esa escena en otros lugares. Alguien con acceso a la base corre un `DELETE` sin saber que arrastra facturas. Alguien cambia una configuración sin saber qué datos personales pasan por ahí. Alguien de soporte restablece una contraseña y es la de la cuenta que paga los sueldos.
+
+En todos los casos la persona puede hacerlo. Lo que le falta es saber qué representa eso para el resto. Y nadie se lo oculta: simplemente no está escrito en ninguna parte, porque quien lo sabe cree que es obvio.
+
+## Una cerca en medio del camino
+
+Chesterton contaba esto con una cerca. Alguien encuentra una cerca atravesada en un camino, no le ve utilidad y propone quitarla. Otra persona, más prudente, le responde: si no sabes para qué está, no te dejo quitarla. Ve a averiguarlo. Cuando vuelvas y me digas para qué servía, quizá te deje.<Note>Está en _The Thing_, de 1929.</Note>
+
+En sistemas estamos rodeados de cercas. La cuenta que nadie usa. La tabla con un nombre raro. El proceso que corre los domingos a las tres de la mañana y que nadie recuerda haber pedido. Todo eso parece basura hasta que lo borras, y entonces aparece el dueño.
+
+Lo difícil es que la prudencia no se nota. Si preguntas y resulta que sí se podía borrar, perdiste una tarde. Si no preguntas y sale bien, quedas como alguien rápido. Solo hay un caso en el que se ve la diferencia, y para ese ya es tarde.
+
+## La pregunta que me quedó
+
+Antes de borrar algo en producción pregunto si alcanza con desactivarlo. Casi siempre alcanza. Quitar el acceso resuelve lo que pedía el ticket, y los registros siguen ahí por si alguien los necesita dentro de cuatro años.
+
+La otra pregunta es más difícil, porque no se la puedo hacer a una consola: ¿quién pierde algo si esto desaparece? Para responderla hay que levantarse y hablar con el área. A los 18 no se me ocurrió. Eran dos clics.

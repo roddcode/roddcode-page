@@ -1,0 +1,38 @@
+---
+title: "Pagar y cancelar usaban el mismo mensaje"
+summary: "En Air Europa, OrderChangeRQ servía para dos operaciones. La que ya funcionaba tenía que seguir funcionando."
+---
+
+Primero implementé el pago: un importe, una moneda, un medio de pago y, al final, un boleto emitido. Después llegó otro pedido: poder cancelar órdenes que nadie pagó. Busqué el mensaje en el estándar y era el mismo. `OrderChangeRQ`.
+
+Así que lo reutilicé. Mismo nombre, misma ruta, un par de condiciones adentro. En mi primera versión, pagar y cancelar vivían en la misma operación.
+
+## Lo que vio la revisión
+
+El equipo lo revisó y las separamos. No era una cuestión de gusto.
+
+Uno de ellos puso el dedo sobre la respuesta en la pantalla y preguntó: «Si esto dice que salió bien, ¿el pasajero viaja o no viaja?». Me quedé callado. Yo tenía el código delante, lo había escrito esa semana, y no podía contestarle sin leer tres archivos.
+
+Para la aerolínea las dos cosas son «cambiar una orden». Para quien usa nuestro motor son lo contrario: una compra un viaje y la otra lo deshace. Si compartes la operación, también compartes la idea de éxito. Una respuesta correcta podía significar «boleto emitido» o «orden anulada», y quien llamaba tenía que adivinar cuál.
+
+Quedaron dos comandos y dos constructores de XML, aunque por fuera viaje el mismo mensaje.<Note>El pago lleva `PaymentFunctions`. La cancelación lleva la orden, su versión y `CancelUnpaidOrder` dentro de `ChangeOrderChoice`.</Note>
+
+Piensa en quién lee esa respuesta. Del otro lado hay una agencia con un cliente al teléfono, y una pantalla que dice «operación exitosa». ¿Exitosa cuál? Si el cliente quería anular y le acabas de confirmar el viaje, el mensaje era técnicamente correcto. A él no le va a importar lo técnicamente.
+
+## Vocabulario prestado
+
+Cuando te integras con alguien más grande que tú, heredas sus palabras. Llegan en su documentación, aparecen en tus variables y un día tu equipo dice «haz un OrderChange» en una reunión, y ya nadie se pregunta qué significa.
+
+Eric Evans propuso poner una capa en medio que traduzca, para que el modelo de otro no se te meta en la casa.<Note>La llamó capa anticorrupción, en _Domain-Driven Design_, de 2003.</Note> El nombre suena exagerado hasta que te toca. Las palabras del proveedor están pensadas para el proveedor, que atiende a cientos de sistemas distintos y necesita mensajes amplios. Las tuyas las va a leer alguien a las seis de la tarde, tratando de entender por qué una orden no se anuló. Por eso en nuestro código una operación se llama pagar y la otra se llama cancelar, y nadie tiene que haber leído el estándar para saber qué hacen.
+
+## Doce dólares
+
+Probando el pago apareció otra diferencia del mismo tipo. El sandbox respondía 466, «Prices differ». El importe en pantalla era correcto y el que esperaba la aerolínea también. Eran dos precios: el nuestro incluía el cargo de la web y ellos solo querían cobrar su tarifa.
+
+Puedes [quitar ese cargo tú mismo](/work/ndc) y ver cómo pasa el pago.
+
+## Lo que probé
+
+Una orden sin pagar volvió como `CANCELLED`. Una orden con boleto emitido respondió que no podía confirmar la cancelación, y estaba bien: devolver un boleto pagado es otra operación. Y volví a probar el pago, que era lo que no se podía romper.
+
+Usé IA en este trabajo. Para otro cambio así, antes de pedirle que agregue algo le mostraría lo que ya existe y le preguntaría qué no debe cambiar. Un nombre repetido la confunde igual que me confundió a mí.

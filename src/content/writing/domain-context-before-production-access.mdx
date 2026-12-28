@@ -1,0 +1,41 @@
+---
+title: "At 18 I deleted a user and almost cost the company its tax evidence"
+date: "2026-06-04"
+summary: "The ticket said “delete user”. Nobody in the room knew what that mailbox held."
+themes: [production, security, engineering-culture, domain]
+kind: story
+---
+
+The ticket said: “delete user, laptop reallocated.” I was 18, three months into my first dev job, at a logistics company in Peru. I opened Active Directory, right-clicked, and hit delete.
+
+I did it right. That is the trouble with this story: there is no mistake to point at. I followed the procedure, I had the permissions, and the ticket was approved.
+
+## What was in the mailbox
+
+That user had an Exchange mailbox with threads about imports still in progress. In Peru, SUNAT can audit those operations years after they close.<Note>SUNAT is Peru's tax and customs authority.</Note> If an auditor asks for the correspondence and the mailbox has been purged, the company has nothing to defend itself with.
+
+To me they were emails from someone who no longer used a laptop. To the company they were fiscal evidence. Both things lived in the same place, and the ticket only mentioned the laptop.
+
+My boss came by my desk a while later. He didn't shout. He asked “and the email?”, and I answered “what email?”. He stood looking at the screen for a few seconds, and in those seconds I understood I had done something and still didn't know what it was.
+
+I wasn't fired. But something uncomfortable stayed with me: I had done my job exactly as I was taught, and my job could have cost the company its legal defense.
+
+## Permission doesn't come with meaning
+
+Since then I recognize that scene elsewhere. Someone with database access runs a `DELETE` without knowing it takes invoices along. Someone pushes a config change without knowing which personal data goes through it. Someone in support resets a password, and it belongs to the account that runs payroll.
+
+In each case the person is able to do it. What's missing is knowing what it represents to everyone else. And nobody is hiding it. It just isn't written anywhere, because whoever knows it thinks it's obvious.
+
+## A fence across the road
+
+Chesterton told this with a fence. Someone finds a fence across a road, sees no use for it and proposes to take it down. Another person, more careful, answers: if you don't know what it's for, I won't let you remove it. Go and find out. When you come back and tell me what it was for, I may let you.<Note>It is in _The Thing_, from 1929.</Note>
+
+In systems we are surrounded by fences. The account nobody uses. The table with the odd name. The job that runs on Sundays at three in the morning and that nobody remembers asking for. All of it looks like rubbish until you delete it, and then the owner turns up.
+
+The hard part is that being careful doesn't show. If you ask and it turns out it could be deleted, you lost an afternoon. If you don't ask and it goes well, you look fast. There is only one case where the difference is visible, and by then it is too late.
+
+## The question I kept
+
+Before deleting anything in production I ask whether disabling it would do. It almost always does. Removing access solves what the ticket asked for, and the records are still there in case someone needs them four years from now.
+
+The other question is harder, because I can't ask a console: who loses something if this disappears? Answering it means getting up and talking to people. At 18 it didn't occur to me. It was two clicks.

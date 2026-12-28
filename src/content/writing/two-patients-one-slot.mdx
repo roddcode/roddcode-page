@@ -1,0 +1,99 @@
+---
+title: "Two patients, one hour"
+date: "2026-12-27"
+summary: "I set twenty connections fighting over two hundred hours. I learned more from the prediction I got wrong."
+themes: [postgres, concurrency, ai, production]
+kind: note
+---
+
+Lucía writes: “Hi, is 10:30 open?”. A moment later Marco writes: “Can I take the 10:30?”.
+
+The system checks the calendar for her and the hour is free. It checks for him and it is free too, because Lucía is still thinking about it. It says yes to both.
+
+Nobody did anything strange. Checking whether something is available and, if it is, saving it is what anyone would do. It is what we do with a table at a café. I wrote it like that, you probably did too, and in tests it always works, because in tests there is only one person.
+
+I wanted to know how often something so reasonable fails. So I set up a calendar with one doctor and two hundred hours, and had twenty connections book at random in PostgreSQL.<Note>Two thousand attempts per round, five rounds per measurement, and I use the middle one. It is a reduced calendar, not SoffIA's.</Note>
+
+```sql
+BEGIN;
+SELECT count(*) FROM booking
+WHERE doctor = 1 AND during && '[10:30, 11:00)';
+-- if the count is zero
+INSERT INTO booking VALUES (1, '[10:30, 11:00)', 'Lucía');
+COMMIT;
+```
+
+Many people look at the `BEGIN` and the `COMMIT` and relax. So did I. But a transaction promises that your part is saved whole or not at all. It never promised that the rest of the world would hold still while you read.
+
+## My theory was the gap
+
+Between checking and saving there is a gap. My theory was obvious: the wider it is, the more people slip through. If I make it small, the problem almost goes away.
+
+I put a pause in the middle and kept making it longer.
+
+<Answers of="gaps" />
+
+I looked at that table for quite a while. With no pause at all, twenty-two hours ended up with two patients or more. With almost half a second, twelve. I had been about to write a whole article on how important it is to close the gap, and the numbers said it made no difference.
+
+What I had missed was the thing I didn't change. Every row has twenty connections. If the pause is short, they finish quickly and try again. If it is long, they go slower. But at any given instant there are always twenty halfway through deciding.
+
+## What matters is how many hesitate at once
+
+So I left the pause alone and changed the number of people.
+
+<Answers of="crowds" />
+
+With a single connection, no double hours. That is why the tests pass. With five, three. From there on, each time I double the people the damage roughly doubles: ten, eighteen, thirty-four. With eighty, almost one hour in three has more than one owner.
+
+This changes how I look at the problem. The number of people halfway through deciding comes from multiplying two things: how many arrive per minute and how many minutes each one takes. A web page takes milliseconds to save, so there are almost never two at once. That is why this mistake lives for years without anyone noticing.
+
+An agent has conversations. It offers the hour to Lucía, and Lucía goes off to ask her mother. If two patients arrive per minute and each takes five to answer, there are ten people looking at the same calendar, all of them with a “yes, it's free” on the screen. The code is the same as ever. I have just put a full waiting room in front of it.
+
+## Try pulling them apart
+
+Here Lucía takes eight seconds to decide. Move Marco and change the strategy.
+
+<Race />
+
+## A lock on the wrong door
+
+The first thing you reach for is a lock. I already had one: in SoffIA, each message locks the row of its conversation, so that two messages from the same person don't step on each other.
+
+I tried it. Twelve double-booked hours.
+
+Two patients have two conversations. Each one carefully locks their own, and they both walk into the same consulting room. What I like about this mistake is that the lock works perfectly. It is on the wrong door, and no test of the lock will ever tell you.
+
+The right lock is the doctor's. Before checking, you lock their row, and everyone who wants something from them waits. Zero double hours. And 636 attempts per second become 32, because all twenty people stand in line even when they want different hours.
+
+For a small clinic that is more than enough. What worries me is something else: the line exists as long as everyone remembers to join it. The day somebody writes a script to import appointments from a spreadsheet and doesn't know the doctor has to be locked, we are back at the start. And nothing will fail. Two people will simply turn up at 10:30.
+
+## A place that doesn't exist
+
+The last option is to stop guarding the door and change the room. To tell the table that two appointments with the same doctor cannot overlap:
+
+```sql
+ALTER TABLE booking ADD EXCLUDE USING gist (
+  doctor WITH =,
+  during WITH &&
+);
+```
+
+It is called an exclusion constraint.<Note>It needs the `btree_gist` extension. A `UNIQUE` index on the start time is not enough: an appointment from 10:30 to 11:00 and another from 10:45 to 11:15 start at different times and still overlap.</Note> The `&&` means “they overlap”. There is nothing left to remember. Whoever tries to save the second appointment, from the agent, from the dashboard or from that script, gets a no.
+
+<Answers of="strategies" />
+
+The rule runs almost as fast as protecting nothing. It doesn't queue behind people who want another hour: it only stops when two want the same one.
+
+`SERIALIZABLE` is the surprise in the table. PostgreSQL promises that the result will be as if everyone had taken turns, and it delivers: zero double hours. What it does to keep that promise is turn away whoever crosses someone else and ask them to try again. It turned away 1378 of 2000. Since my experiment didn't retry, the calendar ended up with half its hours empty. There is nothing wrong with it. It hands you a job you have to know exists.
+
+## What you tell Marco
+
+With the rule in place the technical problem ends and Marco remains. Somebody has to tell him no, and that somebody is an agent that a minute ago told him the hour was free.
+
+This is where I understood what each step was. Checking is for offering. Saving is the only thing that lets you promise. Between the two there is a time when the agent can only say “let me see”, because what it read has already happened. “It's free” always means “it was free when I looked”.
+
+So the order of the words follows the order of the facts. First the row in the table, then “done, see you at 10:30”. And if the table says no: “that one is gone, I have 11:00 and 11:30”.
+
+The whole experiment fits in that sentence. It is one line of text that reaches a person who doesn't know what an index is, and who will decide whether to write to that clinic again.
+
+I also keep the other part. I arrived with a tidy explanation, the kind that is a pleasure to tell, and I measured out of duty. If I hadn't, this article would be teaching you, with great confidence, to close the wrong gap.

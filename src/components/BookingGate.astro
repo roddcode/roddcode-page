@@ -1,0 +1,53 @@
+---
+const es = Astro.currentLocale !== "en";
+const states = es
+  ? [
+      [
+        "Verificando identidad",
+        "Reservar todavía no es una acción válida. Primero hay que identificar al paciente.",
+      ],
+      [
+        "Horario disponible",
+        "La solicitud puede pasar a la escritura. Solo una reserva guardada permite confirmar la cita.",
+      ],
+      [
+        "Horario ocupado",
+        "El paciente eligió una hora válida, pero alguien la tomó antes. Hay que ofrecer otra.",
+      ],
+    ]
+  : [
+      [
+        "Checking identity",
+        "Booking is not a valid action yet. Identify the patient first.",
+      ],
+      [
+        "Slot available",
+        "The request can proceed to the write. Only a saved booking allows a confirmation.",
+      ],
+      [
+        "Slot taken",
+        "The patient chose a valid time, but someone else took it first. Offer another slot.",
+      ],
+    ];
+---
+
+<figure class="gate-state" id="gate-state">
+  <figcaption>{es ? "«Sí, a las 10:30»" : "“Yes, at 10:30”"}</figcaption>
+  <p>
+    {
+      es
+        ? "El mensaje es el mismo. Cambia el estado para ver qué puede hacer el sistema."
+        : "Same message. Change the state to see what the system can do."
+    }
+  </p>
+  {
+    states.map(([title, body], i) => (
+      <details name="booking" open={i === 0}>
+        <>
+          <summary>{title}</summary>
+          <p>{body}</p>
+        </>
+      </details>
+    ))
+  }
+</figure>

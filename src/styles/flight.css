@@ -1,0 +1,321 @@
+/* The agency's screen and, beside it, the message under each click. */
+.flight {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) 33px minmax(0, 8fr);
+  border-radius: var(--r-3);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.flight figcaption {
+  grid-column: 1 / -1;
+  padding: var(--s-3) var(--s-5);
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: var(--small);
+  line-height: 1.5;
+}
+.flight .desk {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: var(--s-4) var(--s-3) var(--s-5) var(--s-5);
+}
+.flight .seen {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--dim);
+  font-size: var(--small);
+}
+.flight .screens,
+.flight .messages {
+  display: grid;
+}
+/* All the states share one place, so the card never changes its height. */
+.flight .screen,
+.flight .message {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.flight .screen[data-on],
+.flight .message[data-on] {
+  visibility: visible;
+}
+.flight .screen {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--s-4);
+  align-items: start;
+}
+.flight h3 {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-3);
+  letter-spacing: -0.02em;
+}
+.flight dl {
+  margin: 0;
+}
+.flight dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-4);
+  margin: 0 calc(-1 * var(--s-3));
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-2);
+  transition: background var(--fast);
+}
+.flight dt {
+  color: var(--dim);
+  font-size: var(--small);
+}
+.flight dd {
+  font-weight: 600;
+  text-align: right;
+}
+.flight .screen .btn {
+  justify-self: start;
+  color: var(--on-accent);
+}
+
+/* The wire carries the message across. */
+.flight .wire {
+  position: relative;
+  background: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100%
+    no-repeat;
+}
+.flight .wire i {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  width: var(--cell);
+  height: var(--cell);
+  background: var(--accent);
+  opacity: 0;
+}
+
+.flight .under {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  padding: var(--s-4) var(--s-5) var(--s-5) var(--s-3);
+}
+.flight .steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
+  padding: 0 var(--s-2);
+  margin: 0;
+  list-style: none;
+}
+.flight .steps li {
+  padding: 0;
+}
+.flight .steps li:before {
+  display: none;
+}
+.flight .steps button {
+  min-height: 44px;
+  color: var(--dim);
+  font-size: var(--small);
+  transition: color var(--fast);
+}
+.flight .steps button:hover {
+  color: var(--fg);
+}
+.flight .steps [aria-current] {
+  color: var(--fg);
+  font-weight: 600;
+  background: repeating-linear-gradient(
+      90deg,
+      var(--accent) 0 var(--cell),
+      transparent 0 6px
+    )
+    0 calc(100% - 6px) / 100% 3px no-repeat;
+}
+.flight .messages {
+  overflow-x: auto;
+  padding: var(--s-4) 0;
+}
+.flight .message code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 var(--s-2) 0 calc(var(--s-2) + var(--d) * 1.4ch);
+  border-radius: var(--r-1);
+  background: none;
+  color: var(--fg);
+  font:
+    var(--small) / 1.55 ui-monospace,
+    "SF Mono",
+    Consolas,
+    monospace;
+  white-space: pre;
+  transition: background var(--fast);
+}
+.flight .message span {
+  color: var(--dim);
+}
+.flight .message b {
+  font-weight: 600;
+}
+.flight .message [data-tie] b {
+  color: var(--accent);
+}
+.flight .reply {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 var(--s-2);
+  color: var(--dim);
+  font-size: var(--small);
+  line-height: 1.4;
+}
+.flight[data-sent] .reply,
+.flight[data-step="4"] .reply {
+  color: var(--fg);
+  font-weight: 600;
+}
+.flight .reply:before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--s-3);
+  background: var(--dot);
+}
+.flight[data-sent] .reply:before,
+.flight[data-step="4"] .reply:before {
+  background: var(--accent);
+}
+.flight [data-tie][data-lit] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flight .message[data-on] code {
+    animation: written 0.3s var(--ease) backwards;
+    animation-delay: calc(var(--n) * 22ms);
+  }
+  .flight .screen[data-on] {
+    animation: written var(--calm) var(--ease);
+  }
+  .flight[data-sent] .wire i {
+    animation: cross 0.6s var(--ease);
+  }
+  .flight[data-sent] .wire i:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .flight[data-sent] .wire i:nth-child(3) {
+    animation-delay: 120ms;
+  }
+}
+@keyframes written {
+  from {
+    opacity: 0;
+    translate: calc(-1 * var(--s-2)) 0;
+  }
+}
+@keyframes cross {
+  from {
+    opacity: 1;
+    translate: -28px 0;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+@media (max-width: 900px) {
+  .flight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flight .desk,
+  .flight .under {
+    padding: var(--s-3) var(--s-4) var(--s-4);
+  }
+  .flight .wire {
+    height: 1px;
+    background: var(--line);
+  }
+  .flight .wire i {
+    display: none;
+  }
+  .flight figcaption {
+    padding: var(--s-3) var(--s-4) var(--s-4);
+  }
+  .flight .steps {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0 var(--s-6);
+    padding: 0;
+  }
+  /* The answer has to be in view when the button above is pressed. */
+  .flight .reply {
+    order: -1;
+    padding: 0;
+  }
+  .flight .message code {
+    padding-left: calc(var(--d) * 1ch);
+  }
+}
+
+/* Fifty answers, asked twice. */
+.parity {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--s-3) var(--s-6);
+  align-items: end;
+  margin-top: var(--s-5);
+}
+.parity small {
+  display: block;
+  margin-bottom: var(--s-2);
+  color: var(--dim);
+  font: var(--small) var(--mono);
+}
+.parity .cells {
+  display: grid;
+  grid-template-columns: repeat(10, 10px);
+  gap: var(--s-0);
+}
+.parity i {
+  height: 10px;
+  background: var(--accent);
+}
+.parity .a {
+  opacity: 0.3;
+}
+.parity .b {
+  opacity: 0.5;
+}
+.parity .c {
+  opacity: 0.75;
+}
+.parity strong {
+  display: block;
+  color: var(--fg);
+  font: var(--t-3) / 1.2 var(--mono);
+  letter-spacing: -0.03em;
+}
+.parity p {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--small);
+  line-height: 1.4;
+}
+.parity .again i {
+  transition: opacity 0.25s calc(var(--n) * 26ms);
+}
+.parity[data-wait] .again i {
+  opacity: 0.08;
+}
+@media (max-width: 700px) {
+  .parity {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .parity p {
+    grid-column: 1 / -1;
+  }
+}

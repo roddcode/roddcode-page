@@ -1,0 +1,83 @@
+---
+title: "The fourth time I built the same state machine"
+date: "2026-06-09"
+summary: "Two by hand, one fighting a framework, and one on npm that I have since retired."
+themes: [ai, fsm, open-source, architecture]
+kind: story
+---
+
+I wrote the first one for SoffIA. The agent had to identify the patient, check the schedule and confirm, in that order, and sometimes it skipped a step. I needed to be able to tell it: right now, only these tools exist. I built a state machine glued to the database schema and to the model provider. It worked, and I didn't care that it was no use for anything else. It was a single product.
+
+The second was for a client. Another field, another model, another database, the same problem: the agent called its tools out of order. I wrote it again from scratch. Pulling it out into a library took time, and the client needed a delivery.
+
+The third time I got serious and installed a framework. It was comfortable until I wanted to stop the agent when it kept repeating calls. There was no way to do it, so I overrode an internal class. From that day on the dependency started deciding the architecture for me.
+
+## Three flags
+
+Let me tell you how one gets there, because nobody wakes up wanting a state machine. You start with something much healthier. In AI SDK 7 you can decide which tools the model sees on each step:
+
+```typescript
+prepareStep: async () =>
+  verified
+    ? { activeTools: ["check_availability", "reserve"] }
+    : { activeTools: ["identify"] },
+```
+
+It reads in one go, and that is its best feature. If your agent only separates a search from a write, stay here and install nothing. Not mine either.
+
+Then you add `hasSlot`, because you can't charge without a time. Then `paymentPending`. Each flag makes sense the day you write it, and each one doubles the combinations. With three there are already eight. With ten, more than a thousand. Some should never exist: a pending payment for someone you haven't identified. Nobody decided to allow it. Nobody wrote it down as forbidden either.
+
+On one of those projects I had a line with a comment that said `// this should not happen`. It happened on a Tuesday. A patient sent the photo of his receipt before choosing a time, the agent thanked him for the payment and asked which day he wanted. He answered “that's what I was going to ask you”.
+
+## The dial
+
+Imagine a traffic light made of three switches, one per light. It works, as long as nobody slips. But the device allows red and green to be on together, and one day it will happen, because it could. You could write a rule that checks it every second. Or you could give it a dial with three positions. With the dial, red and green at once stops being an error to watch for: that position doesn't exist.
+
+Yaron Minsky summed it up in a sentence that became almost a proverb among programmers: make illegal states unrepresentable.<Note>He used it to teach OCaml, where the compiler helps you keep it.</Note>
+
+A state machine is the dial. You name the positions and write which one can follow which. The flags disappear, and with them the impossible combinations.
+
+## Opening all three projects at once
+
+For the fourth I opened the code of the other three. Seeing your own idea written three times, under three different names, shows you what was essential and what was circumstance.
+
+All three had a file called `states.ts`. All three had, in some corner, the same comment written in different words: this should be moved out of here.
+
+A single question was left. Given the current state, what can the model use, and how many times in a row?
+
+```typescript
+const fsm = createFSM({
+  initialState: "TRIAGE",
+  states: ["TRIAGE", "BOOKING", "DONE"],
+  tools: {
+    TRIAGE: ["check_service", "check_availability"],
+    BOOKING: ["confirm", "invoice"],
+    DONE: [],
+  },
+  loopShield: { enabled: true, maxConsecutiveTools: 3 },
+});
+```
+
+Everything else went away: the schema, the provider, the names of a clinic. What survived I published on npm as [reactive-fsm](https://github.com/roddcode/reactive-fsm), with no dependencies.<Note>Almost all the tests came from errors I had already seen in production. They are the kind you learn to test for after they happen to you.</Note>
+
+What I like most about that list is that I can show it to someone who doesn't program. At a clinic's front desk they read it from top to bottom and tell me “there's one missing here”. That never happened to me with an `if`.
+
+It also changes the conversation when something fails. I used to ask which combination of flags could have taken the agent there, and set about rebuilding the whole afternoon from the logs. Now I ask which state it was in, which is a single word.
+
+## Why not the first time
+
+If I had extracted it the first time, I would have published SoffIA's habits under the name of a library. With one case you don't know what is general. With two you suspect. By the third, when something gets in your way, you finally see the shape.
+
+We are taught to be ashamed of repeating code. Sandi Metz says something that convinces me more: duplication is far cheaper than the wrong abstraction.<Note>She wrote it in 2016, in [The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction).</Note> Repeated code is annoying, but it is honest. You can see it is there twice. A bad abstraction dresses up as order, and the next person adds a parameter to it, and then another, because taking it out is scary. A year later there is a function that takes nine things and nobody can explain it.
+
+That is what happened to me with the framework. It wasn't bad. It had been designed for other people's repetitions, not mine.
+
+## The fifth
+
+Today reactive-fsm is retired. SoffIA no longer uses it and I don't recommend installing it.
+
+At a glance, that is four attempts to end up with nothing. I think it is where this had to go. While the problem was confusing I needed a library to put it in order. When I finally understood it, what was left was a list of states and what can be done in each one. It fits on one screen. That doesn't need a dependency, not even mine.
+
+I think many libraries are born this way, as somebody's way of understanding something. Some are useful to other people afterwards. Others were useful to whoever wrote them, and it is fine to let them go.
+
+The fifth time I will write it by hand, like the first. Only now I know what I'm writing.

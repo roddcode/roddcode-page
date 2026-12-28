@@ -1,0 +1,39 @@
+## A rented screen
+
+The Movistar account paid for InConcert every month but only used its screen. The data and most of the reports already lived in SQL Server. It was like renting a television to watch your own videos. Between December 2024 and December 2025, inside VML, we built our own CRM on top of that. We called it METEOR, and it was my graduation project at SENATI.
+
+## Everything you can see
+
+The account team was larger, but on this project I was the only frontend developer. When a button failed, there was nobody else to look at. I built the views with Vue.js and Tailwind, connected them through REST APIs, and also worked in C#/.NET and SQL Server.
+
+One of those views was the order lookup. Try a district, a status or a number:
+
+<OrdersTable />
+
+I also built the reports, the incident tracking, and the landing pages and emails for campaigns.
+
+## From 169 minutes to 79
+
+<Minutes />
+
+<figure id="lookup-time">
+  <figcaption>Time to build a complex report</figcaption>
+  <div>
+    <span>Before</span>
+    <meter aria-label="Before (min)" min="0" max="30" value="30">
+      30 min
+    </meter>
+    <b>30 min</b>
+  </div>
+  <div>
+    <span>After</span>
+    <meter aria-label="After (min)" min="0" max="30" value="5">
+      5 min
+    </meter>
+    <b>5 min</b>
+  </div>
+</figure>
+
+A complex report took each agent 30 minutes. With the new filters and reports it takes 5. That let the account drop InConcert, which cost 1,000 dollars a month.
+
+<Shot of="meteor" />

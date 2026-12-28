@@ -1,0 +1,80 @@
+---
+import Site from "../layouts/Site.astro";
+import { articles, KINDS } from "../lib/writing";
+import { localizedPath, type Locale } from "../lib/i18n";
+import Glyph from "./work/Glyph.astro";
+import "../styles/reading.css";
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props,
+  es = locale === "es";
+const posts = await articles(locale);
+// The piece that opens the page is chosen, not computed.
+const lead = posts.find((p) => p.entry.id === "musashi-plants-rice")!;
+const groups = [
+  {
+    title: es ? "Técnicos" : "Technical",
+    list: posts.filter((p) => p.kind === "note"),
+  },
+  {
+    title: es ? "Historias" : "Stories",
+    list: posts.filter((p) => p.kind === "story"),
+  },
+  {
+    title: es ? "Ensayos" : "Essays",
+    list: posts.filter((p) => p !== lead && p.kind === "essay"),
+  },
+];
+const title = es ? "Escritos" : "Writing";
+const intro = es
+  ? "Unos empiezan con algo que falló: una cita que no existía, un usuario que no debí borrar. Otros, con una pregunta que todavía no sé responder."
+  : "Some start with something that broke: an appointment that didn't exist, a user I shouldn't have deleted. Others start with a question I still can't answer.";
+const path = localizedPath(locale, "/writing");
+---
+
+<Site
+  locale={locale}
+  routePath="/writing"
+  title={`${title} · Alejandro Alvarado`}
+  description={intro}
+>
+  <main class="wrap archive" id="content">
+    <h1>{title}</h1>
+    <p>{intro}</p>
+    <a class="lead" href={`${path}/${lead.entry.id}`}>
+      <Glyph of={lead.entry.id} drive="hover" />
+      <span>
+        <small>{KINDS[lead.kind][locale]}, {lead.minutes} min</small>
+        <h2>{lead.entry.data.title}</h2>
+        <span class="open">{lead.opening}</span>
+      </span>
+    </a>
+    {
+      groups.map(({ title, list }) => (
+        <section>
+          <h2>{title}</h2>
+          <div class="trail">
+            {list.map(({ entry, date, displayDate, opening, minutes }) => (
+              <a data-row href={`${path}/${entry.id}`}>
+                <Glyph of={entry.id} drive="hover" />
+                <span>
+                  <h3>{entry.data.title}</h3>
+                  <span class="open">{opening}</span>
+                  <small>
+                    <time datetime={date.toISOString()}>{displayDate}</time>
+                    {" · "}
+                    {minutes} min
+                  </small>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+    <p class="rss">
+      <a class="go" href={es ? "/feed-es.xml" : "/feed.xml"}>RSS</a>
+    </p>
+  </main>
+</Site>

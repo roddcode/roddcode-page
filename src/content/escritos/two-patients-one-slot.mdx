@@ -1,0 +1,96 @@
+---
+title: "Dos pacientes, una hora"
+summary: "Puse veinte conexiones a pelear por doscientas horas. Aprendí más de la predicción que me salió mal."
+---
+
+Lucía escribe: «Hola, ¿tienen a las 10:30?». Un momento después escribe Marco: «¿Me das la de las 10:30?».
+
+El sistema revisa la agenda para ella y la hora está libre. La revisa para él y también está libre, porque Lucía todavía lo está pensando. A los dos les dice que sí.
+
+Nadie hizo nada raro. Revisar si algo está disponible y, si lo está, guardarlo es lo que haría cualquiera. Es lo que hacemos con una mesa en un café. Yo lo escribí así, tú probablemente también, y en las pruebas funciona siempre, porque en las pruebas hay una sola persona.
+
+Quería saber cada cuánto falla algo tan razonable. Así que armé una agenda con un médico y doscientas horas, y puse a veinte conexiones a reservar al azar en PostgreSQL.<Note>Dos mil intentos por ronda, cinco rondas por medida, y uso la del medio. Es una agenda reducida, no la de SoffIA.</Note>
+
+```sql
+BEGIN;
+SELECT count(*) FROM booking
+WHERE doctor = 1 AND during && '[10:30, 11:00)';
+-- if the count is zero
+INSERT INTO booking VALUES (1, '[10:30, 11:00)', 'Lucía');
+COMMIT;
+```
+
+Mucha gente mira el `BEGIN` y el `COMMIT` y se queda tranquila. Yo también. Pero una transacción promete que lo tuyo se guarda completo o no se guarda. Nunca prometió que el resto del mundo se quedaría quieto mientras lees.
+
+## Mi teoría era la rendija
+
+Entre consultar y guardar queda una rendija. Mi teoría era obvia: cuanto más ancha, más gente se cuela. Si la hago pequeña, el problema casi desaparece.
+
+Puse una pausa en medio y la fui agrandando.
+
+<Answers of="gaps" />
+
+Me quedé mirando esa tabla un buen rato. Sin ninguna pausa, veintidós horas terminaron con dos pacientes o más. Con casi medio segundo, doce. Había estado a punto de escribir un artículo entero sobre lo importante que es cerrar la rendija, y los números decían que daba lo mismo.
+
+Lo que se me había pasado era lo que no cambié. En todas las filas hay veinte conexiones. Si la pausa es corta, terminan rápido y vuelven a intentar. Si es larga, van más lento. Pero en cualquier instante hay siempre veinte a medio decidir.
+
+## Lo que importa es cuántos dudan a la vez
+
+Así que dejé la pausa quieta y cambié la cantidad de gente.
+
+<Answers of="crowds" />
+
+Con una sola conexión, ninguna hora doble. Por eso las pruebas pasan. Con cinco, tres. De ahí en adelante, cada vez que duplico la gente se duplica, más o menos, el daño: diez, dieciocho, treinta y cuatro. Con ochenta, casi una de cada tres horas tiene más de un dueño.
+
+Esto cambia cómo miro el problema. La cantidad de personas a medio decidir sale de multiplicar dos cosas: cuántas llegan por minuto y cuántos minutos tarda cada una. Una página web tarda milisegundos en guardar, así que casi nunca hay dos a la vez. Por eso este error vive años sin que nadie lo note.
+
+Un agente conversa. Le ofrece la hora a Lucía y Lucía se va a preguntarle a su mamá. Si llegan dos pacientes por minuto y cada uno tarda cinco en contestar, hay diez personas mirando la misma agenda, todas con un «sí, está libre» en la pantalla. El código es el mismo de siempre. Le acabo de poner delante una sala de espera llena.
+
+## Prueba a separarlos
+
+Aquí Lucía tarda ocho segundos en decidirse. Mueve a Marco y cambia de estrategia.
+
+<Race />
+
+## El candado de la puerta equivocada
+
+Lo primero que uno busca es un candado. Yo ya tenía uno: en SoffIA, cada mensaje bloquea la fila de su conversación, para que dos mensajes de la misma persona no se pisen.
+
+Lo probé. Doce horas dobles.
+
+Dos pacientes tienen dos conversaciones. Cada uno le pone llave a la suya, con mucho cuidado, y entran los dos al mismo consultorio. Lo que me gusta de este error es que el candado funciona perfecto. Está en la puerta equivocada, y ninguna prueba del candado te lo va a decir.
+
+El candado correcto es el del médico. Antes de consultar, bloqueas su fila, y todos los que quieran algo con él esperan. Cero horas dobles. Y de 636 intentos por segundo se pasa a 32, porque las veinte personas hacen fila aunque quieran horas distintas.
+
+Para una clínica pequeña eso alcanza y sobra. A mí me preocupa otra cosa: la fila existe mientras todos se acuerden de hacerla. El día que alguien escriba un script para importar citas de un Excel y no sepa que hay que bloquear al médico, volvemos al principio. Y no va a fallar nada. Solo van a llegar dos personas a las 10:30.
+
+## Que no exista el lugar
+
+La última opción es dejar de cuidar la puerta y cambiar el consultorio. Decirle a la tabla que dos citas del mismo médico no pueden cruzarse:
+
+```sql
+ALTER TABLE booking ADD EXCLUDE USING gist (
+  doctor WITH =,
+  during WITH &&
+);
+```
+
+Se llama restricción de exclusión.<Note>Necesita la extensión `btree_gist`. Un índice `UNIQUE` sobre la hora de inicio no alcanza: una cita de 10:30 a 11:00 y otra de 10:45 a 11:15 empiezan distinto y se cruzan igual.</Note> El `&&` quiere decir «se superponen». Ya no hay nada que recordar. Quien intente guardar la segunda cita, desde el agente, desde el panel o desde aquel script, recibe un no.
+
+<Answers of="strategies" />
+
+La regla rinde casi igual que no proteger nada. No hace fila con quien quiere otra hora: solo se detiene cuando dos quieren la misma.
+
+`SERIALIZABLE` es la sorpresa de la tabla. PostgreSQL promete que el resultado será como si todos hubieran ido por turnos, y cumple: cero horas dobles. Lo que hace para cumplirlo es rechazar a quien se cruce y pedirle que vuelva a intentar. Rechazó 1378 de 2000. Como mi experimento no reintentaba, la agenda terminó con la mitad de las horas vacías. No está mal hecho. Te devuelve un trabajo que tienes que saber que existe.
+
+## Lo que se le dice a Marco
+
+Con la regla puesta, el problema técnico termina y queda Marco. Alguien tiene que decirle que no, y ese alguien es un agente que hace un minuto le dijo que la hora estaba libre.
+
+Aquí entendí qué era cada paso. Consultar sirve para ofrecer. Guardar es lo único que permite prometer. Entre los dos hay un tiempo en el que el agente solo puede decir «déjame ver», porque lo que leyó ya pasó. «Está libre» siempre significa «estaba libre cuando miré».
+
+Entonces el orden de las palabras sigue al orden de los hechos. Primero la fila en la tabla, después «listo, te espero a las 10:30». Y si la tabla dice que no: «esa hora ya se ocupó, tengo 11:00 y 11:30».
+
+Todo el experimento cabe en esa frase. Es una línea de texto que le llega a una persona que no sabe qué es un índice, y que va a decidir si vuelve a escribirle a esa clínica.
+
+Me quedo también con lo otro. Llegué con una explicación redonda, de las que dan gusto contar, y medí por cumplir. Si no lo hacía, este artículo te estaría enseñando, con mucha seguridad, a cerrar la rendija equivocada.
