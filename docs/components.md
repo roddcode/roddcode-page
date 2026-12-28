@@ -133,6 +133,12 @@ Three calendars of 200 hours, with the double-booked ones lit.
 
 - Reads `experiments/booking-race/result.json`. Never type its figures by hand.
 
+### Proof
+
+Three links under a figure of the race: how to repeat it, its schema and its results.
+
+- **Props:** `results`, the JSON file the figures above come from.
+
 ### Evals
 
 Seven conversations tried three times each, before and after.

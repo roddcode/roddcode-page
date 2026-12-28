@@ -33,7 +33,13 @@ const report = withCluster(({ reset, sql, bench }) => {
       reset();
       // prettier-ignore
       const out = bench(`${name}.sql`, ["-c", String(clients), "-t", String((CLIENTS * EACH) / clients), "-D", `gap=${gap}`]);
-      const number = (re) => Number(out.match(re)?.[1] ?? 0);
+      // A figure that is not there is a broken measurement, not a zero.
+      const number = (re) => {
+        const found = out.match(re)?.[1];
+        if (found === undefined)
+          throw new Error(`pgbench did not report ${re}:\n${out}`);
+        return Number(found);
+      };
       return {
         twice: Number(
           sql(

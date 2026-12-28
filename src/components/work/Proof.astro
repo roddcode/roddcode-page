@@ -1,0 +1,37 @@
+---
+// From a figure of the race to the code that produced it, in one click.
+import { getPages } from "../../data/pages";
+import { SITE } from "../../data/site";
+import type { Locale } from "../../lib/i18n";
+
+const { proof } = getPages((Astro.currentLocale ?? "es") as Locale).casePage;
+const at = `${SITE.github}/roddcode-page/blob/main/experiments/booking-race`;
+interface Props {
+  /** The file with the figures shown above. */
+  results: "result.json" | "answers.json";
+}
+const files = ["README.md", "schema.sql", Astro.props.results];
+---
+
+<p class="proof">
+  {
+    proof.map((name, i) => (
+      <a class="go" href={`${at}/${files[i]}`} target="_blank" rel="noopener">
+        {name}
+      </a>
+    ))
+  }
+</p>
+<style>
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin-top: var(--s-2);
+    font-size: var(--small);
+  }
+  /* Inside a text links already carry a line; .go draws its own. */
+  .proof a {
+    text-decoration: none;
+  }
+</style>

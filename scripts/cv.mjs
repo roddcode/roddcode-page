@@ -91,8 +91,8 @@ function page(lang) {
         "Built automated scenario-based evaluations to catch regressions, and tracked tokens, latency and cost per generation with Langfuse and OpenTelemetry.",
       ),
       t(
-        "En el piloto de una clínica estética, la primera respuesta pasó de 47 minutos a menos de 10 segundos y las inasistencias bajaron del 25 % al 12 %, sin contar citas reprogramadas.",
-        "In a pilot at an aesthetic clinic, first response time fell from 47 minutes to under 10 seconds and no-shows dropped from 25% to 12%, excluding rescheduled appointments.",
+        "En el piloto con dos clínicas, la primera respuesta pasó de 47 minutos a menos de 10 segundos y las inasistencias bajaron del 25 % al 12 %.",
+        "In a pilot with two clinics, first response time fell from 47 minutes to under 10 seconds and no-shows dropped from 25% to 12%.",
       ),
     ],
     [
@@ -106,6 +106,10 @@ function page(lang) {
         "Fui el único ingeniero en la migración de cuatro repositorios de .NET Core 3.1 y .NET 6 a .NET 10. Entre .NET 6 y .NET 10, los 50 endpoints GET comparados respondieron idéntico byte a byte y pasaron las 17 pruebas de equivalencia funcional.",
         "Sole engineer on the migration of four repositories from .NET Core 3.1 and .NET 6 to .NET 10. Between .NET 6 and .NET 10, all 50 GET endpoints compared returned byte-for-byte identical responses and all 17 functional equivalence tests passed.",
       ),
+      t(
+        "Migré el módulo de agencias, usuarios, roles y permisos de PHP a Angular y .NET.",
+        "Migrated the agencies, users, roles and permissions module from PHP to Angular and .NET.",
+      ),
     ],
   ];
   const second = [
@@ -113,8 +117,8 @@ function page(lang) {
       "Full Stack Engineer | VML (WPP) · Movistar",
       t("Dic 2024 - Dic 2025", "Dec 2024 - Dec 2025"),
       t(
-        "Único desarrollador frontend de METEOR, el CRM que reemplazó a InConcert en la gestión de prospectos de Movistar. Desarrollé interfaces, filtros y reportes en Vue.js, con APIs REST en C#/.NET y SQL Server.",
-        "Sole frontend developer of METEOR, the CRM that replaced InConcert for lead management at Movistar. Built its Vue.js interfaces, filters and reports on C#/.NET REST APIs and SQL Server.",
+        "Construí METEOR, el CRM que reemplazó a InConcert en la gestión de prospectos de Movistar. Fui el único desarrollador frontend, con búsqueda, filtros, reportes e incidencias en Vue.js, y construí APIs REST en C#/.NET sobre SQL Server.",
+        "Built METEOR, the CRM that replaced InConcert for lead management at Movistar. Sole frontend developer, covering search, filters, reports and incident tracking in Vue.js, and built C#/.NET REST APIs on SQL Server.",
       ),
       t(
         "Con el equipo de la cuenta, el proceso comercial pasó de 169 a 79 minutos, la generación de reportes complejos bajó de 30 a 5 minutos por agente y se eliminaron USD 1000 mensuales en licencias.",
@@ -122,15 +126,15 @@ function page(lang) {
       ),
     ],
     [
-      "Software Developer | ITAW Group",
+      "Full Stack Developer | ITAW Group",
       "May 2024 - Nov 2024",
       t(
         "Llevé funcionalidades de punta a punta para logística, transporte, cargo y aduanas: desde la reunión con cada área hasta la entrega, en un CRM comercial y un ERP logístico basado en SINTAD.",
         "Delivered features end to end for logistics, transport, cargo and customs, from the first meeting with each team to release, across a sales CRM and a SINTAD-based logistics ERP.",
       ),
       t(
-        "Desarrollé módulos en Angular y APIs REST en C#/.NET, automaticé procesos internos y optimicé las consultas de reportes críticos en SQL Server y MySQL.",
-        "Built Angular modules and C#/.NET REST APIs, automated internal workflows and optimized the queries behind critical reports in SQL Server and MySQL.",
+        "Desarrollé módulos en Angular y APIs REST en C#/.NET, automaticé reportes y procesos internos con Python y optimicé las consultas críticas en SQL Server y MySQL.",
+        "Built Angular modules and C#/.NET REST APIs, automated reports and internal workflows with Python, and optimized critical queries in SQL Server and MySQL.",
       ),
     ],
     [

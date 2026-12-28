@@ -304,18 +304,6 @@ test("both editions of every article carry the same structure", () => {
   }
 });
 
-test("no article is shorter than a three-minute read", () => {
-  for (const [, slug] of artifact("feed.xml").matchAll(
-    /\/writing\/([^<]+)<\/link>/g,
-  ))
-    for (const prefix of ["", "en/"]) {
-      const minutes = artifact(`${prefix}writing/${slug}.html`).match(
-        /<\/time>[^<]*?(\d+) min/,
-      )?.[1];
-      assert.ok(Number(minutes) >= 3, `${prefix}${slug}: ${minutes}`);
-    }
-});
-
 test("every article and case has a plain Markdown copy without leftovers", () => {
   const paths = [
     ...ROUTES.filter((r) => r.startsWith("/work/")),

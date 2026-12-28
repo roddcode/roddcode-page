@@ -112,7 +112,7 @@ export const WORK: WorkEntry[] = [
       es: "Camiones, carga y aduanas en un ERP. Estuve desde la primera reunión hasta la entrega.",
       en: "Trucks, cargo and customs in one ERP. I was there from the first meeting to delivery.",
     },
-    role: same("Fullstack Developer, ITAW Group"),
+    role: same("Full Stack Developer, ITAW Group"),
     when: "2024",
   },
   {

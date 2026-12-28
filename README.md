@@ -9,6 +9,17 @@ The personal site of Alejandro Alvarado, Backend & AI Engineer in Lima. Work, ar
 
 It is live at [roddcode.com](https://www.roddcode.com).
 
+## If you are reviewing the engineer
+
+| Question                                           | Where to look                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| How do two people not get the same appointment?    | [The booking race](experiments/booking-race): five ways, measured on PostgreSQL      |
+| Where do the agent's evaluation figures come from? | [`evidence.ts`](src/data/evidence.ts), copied from the private product's own reports |
+| What is checked before anything goes live?         | [Browser tests](tests/browser/system.spec.mjs) and [CI](.github/workflows/ci.yml)    |
+| How does one matrix draw the whole site?           | [`dither.js`](src/scripts/dither.js)                                                 |
+
+The products behind the case studies belong to the companies that paid for them, so their code is not here. The demos reproduce the problem with invented data. The tests check that the published figures match the source files; they do not run the agent again.
+
 ## Run it
 
 You need Node 24 and pnpm 11.1.3.
@@ -24,7 +35,6 @@ Open `http://localhost:4321/` for Spanish, `/en` for English and `/system` for e
 
 - **Sixteen numbers draw everything.** One 4 x 4 matrix in [`dither.js`](src/scripts/dither.js) paints the sky, the icons of each article, the sliders and the change from day to night.
 - **The demos show the actual problem.** Two patients ask for the same hour, a fee blocks a payment, an outage loses messages. They run in the page, with invented data.
-- **The booking race can be repeated.** [`experiments/booking-race`](experiments/booking-race) fires 2,000 attempts at PostgreSQL and counts double bookings. Two common fixes fail.
 - **Every page has a plain copy.** Add `.md` to any article or case. Interactive pieces become text, and the build fails if one has none.
 
 ## Check a change

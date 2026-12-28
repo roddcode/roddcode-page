@@ -78,7 +78,7 @@ const projects: Definition[] = [
       title: "METEOR CRM",
       category: "Fullstack · Proceso comercial",
       summary:
-        "Pedidos, prospectos y reportes de la cuenta Movistar en un solo lugar. Lo construimos en VML y yo me encargué de toda la interfaz.",
+        "Pedidos, prospectos y reportes de la cuenta Movistar en un solo lugar. Lo construí en VML: el frontend en Vue.js, APIs en C#/.NET y SQL Server.",
       scope:
         "Único desarrollador frontend del proyecto, dentro de un equipo más amplio de la cuenta; participación fullstack.",
       availability:
@@ -95,7 +95,7 @@ const projects: Definition[] = [
       title: "METEOR CRM",
       category: "Fullstack · Sales operations",
       summary:
-        "Orders, leads and reports for the Movistar account in one place. We built it at VML, and I was in charge of the whole interface.",
+        "Orders, leads and reports for the Movistar account in one place. I built it at VML: the frontend in Vue.js, APIs in C#/.NET and SQL Server.",
       scope:
         "The project's sole frontend developer, within a larger account team, with fullstack contributions.",
       availability: "Work carried out between December 2024 and December 2025.",

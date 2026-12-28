@@ -1,4 +1,5 @@
 ---
+import Proof from "./work/Proof.astro";
 import { answers } from "../data/evidence";
 import type { Locale } from "../lib/i18n";
 import { STRATEGY_NAMES } from "../lib/markdown";
@@ -41,25 +42,28 @@ const by =
       ))}
     </figure>
   ) : (
-    <table>
-      <thead>
-        <tr>
-          <th>{es ? "Estrategia" : "Strategy"}</th>
-          <th>{es ? "Horas dobles" : "Double hours"}</th>
-          <th>{es ? "Horas ocupadas" : "Hours taken"}</th>
-          <th>{es ? "Intentos por segundo" : "Attempts per second"}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {answers.strategies.map((s) => (
+    <>
+      <table>
+        <thead>
           <tr>
-            <td>{STRATEGY_NAMES[s.name][locale]}</td>
-            <td class="px">{s.twice}</td>
-            <td class="px">{s.booked}</td>
-            <td class="px">{n(s.perSecond)}</td>
+            <th>{es ? "Estrategia" : "Strategy"}</th>
+            <th>{es ? "Horas dobles" : "Double hours"}</th>
+            <th>{es ? "Horas ocupadas" : "Hours taken"}</th>
+            <th>{es ? "Intentos por segundo" : "Attempts per second"}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {answers.strategies.map((s) => (
+            <tr>
+              <td>{STRATEGY_NAMES[s.name][locale]}</td>
+              <td class="px">{s.twice}</td>
+              <td class="px">{s.booked}</td>
+              <td class="px">{n(s.perSecond)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Proof results="answers.json" />
+    </>
   )
 }

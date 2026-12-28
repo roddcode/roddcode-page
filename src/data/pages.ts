@@ -43,7 +43,7 @@ const es = {
         did: "Si dos pacientes piden las 10:30, uno se la queda y al otro le ofrece otra hora. Lo construí completo: el agente, el panel y la reserva en PostgreSQL.",
         result: [
           "47 min a <10 s",
-          "en responder el primer mensaje, en una clínica estética.",
+          "en responder el primer mensaje, en un piloto con dos clínicas.",
         ],
       },
       {
@@ -59,7 +59,7 @@ const es = {
         name: "METEOR",
         role: "Full Stack Engineer, VML, 2024 a 2025",
         what: "El CRM de la cuenta Movistar para seguir pedidos y prospectos.",
-        did: "La cuenta pagaba 1000 dólares al mes por un programa del que solo usaba la pantalla. Hice la pantalla nueva, yo solo en el frontend, y fue mi tesina.",
+        did: "La cuenta pagaba 1000 dólares al mes por un programa del que solo usaba la pantalla. Hicimos uno propio: el frontend completo es mío, también hice APIs en .NET, y fue mi tesina.",
         result: ["169 a 79 min", "en el proceso comercial."],
       },
     ],
@@ -82,7 +82,7 @@ const es = {
         "2025",
       ],
       ["VML, cuenta Movistar", "Full Stack Engineer", "dic 2024 a dic 2025"],
-      ["ITAW Group", "Fullstack Developer", "may a nov 2024"],
+      ["ITAW Group", "Full Stack Developer", "may a nov 2024"],
       ["Digital Búho", "Practicante de desarrollo web", "dic 2023 a may 2024"],
     ],
   },
@@ -171,6 +171,7 @@ const es = {
     next: "También trabajé en",
     back: "Todo el trabajo",
     talk: "Pregúntame por este trabajo",
+    proof: ["Repetir el experimento", "Esquema SQL", "Resultados"],
     shots: {
       soffia:
         "El panel de la clínica. Cada paciente tiene un interruptor: si lo apagas, contesta una persona.",
@@ -329,7 +330,7 @@ const en: typeof es = {
   },
   star: "A star",
   hello: [
-    "I write code for when something goes wrong: two patients want the same hour, an airline rejects a payment, WhatsApp goes down on a Friday. I made ",
+    "I write code for when something goes wrong: two patients ask for the same slot, an airline rejects a payment, WhatsApp goes down on a Friday. I built ",
     ["SoffIA", "soffia"],
     ", which books appointments over WhatsApp, connected ",
     ["Air Europa", "ndc"],
@@ -356,7 +357,7 @@ const en: typeof es = {
         did: "When two patients ask for 10:30, one gets it and the other is offered another time. I built all of it: the agent, the dashboard and the booking in PostgreSQL.",
         result: [
           "47 min to <10 s",
-          "to answer the first message, at an aesthetic clinic.",
+          "to answer the first message, in a pilot with two clinics.",
         ],
       },
       {
@@ -372,7 +373,7 @@ const en: typeof es = {
         name: "METEOR",
         role: "Full Stack Engineer, VML, 2024 to 2025",
         what: "The Movistar account's CRM, for following orders and leads.",
-        did: "The account paid 1,000 dollars a month for a program and only used its screen. I built the new screen, alone on the frontend, and it was my graduation project.",
+        did: "The account paid 1,000 dollars a month for a program and only used its screen. We made our own: the whole frontend is mine, I also built APIs in .NET, and it was my graduation project.",
         result: ["169 to 79 min", "in the sales process."],
       },
     ],
@@ -391,7 +392,7 @@ const en: typeof es = {
       ],
       ["Innotic, for UNT and Viapase", "Frontend Developer, contract", "2025"],
       ["VML, Movistar account", "Full Stack Engineer", "Dec 2024 to Dec 2025"],
-      ["ITAW Group", "Fullstack Developer", "May to Nov 2024"],
+      ["ITAW Group", "Full Stack Developer", "May to Nov 2024"],
       ["Digital Búho", "Web development intern", "Dec 2023 to May 2024"],
     ],
   },
@@ -480,6 +481,7 @@ const en: typeof es = {
     next: "I also worked on",
     back: "All work",
     talk: "Ask me about this one",
+    proof: ["Repeat the experiment", "SQL schema", "Results"],
     shots: {
       soffia:
         "The clinic's dashboard. Every patient has a switch: turn it off and a person answers.",

@@ -1,4 +1,5 @@
 ---
+import Proof from "./Proof.astro";
 import { race } from "../../data/evidence";
 const es = Astro.currentLocale !== "en";
 const text: Record<string, [string, string]> = es
@@ -66,7 +67,7 @@ const slots = Array.from({ length: race.slots }, (_, i) => i);
       es
         ? `${race.attempts} intentos, ${race.connections} conexiones, PostgreSQL ${race.postgres}. Cada cuadro es una hora.`
         : `${race.attempts} attempts, ${race.connections} connections, PostgreSQL ${race.postgres}. Each square is an hour.`
-    }{" "}
-    <code>node experiments/booking-race/run.mjs</code>
+    }
   </p>
+  <Proof results="result.json" />
 </div>
