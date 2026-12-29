@@ -28,7 +28,7 @@ Para encontrar errores así dejé un rastro por transacción con Serilog, Grafan
 
 ## Cuatro repositorios y un ingeniero
 
-Aparte de la integración, había cuatro repositorios en .NET Core 3.1 y .NET 6 que tenían que llegar a .NET 10. El ingeniero era yo. Eran el motor de vuelos, su backend, los gastos y las emisiones.
+Aparte de la integración, migré el módulo de agencias, usuarios, roles y permisos de PHP a Angular y .NET. Y había cuatro repositorios en .NET Core 3.1 y .NET 6 que tenían que llegar a .NET 10. El ingeniero era yo. Eran el motor de vuelos, su backend, los gastos y las emisiones.
 
 Una migración sale bien cuando nadie se da cuenta. Puse .NET 6 y .NET 10 a responder lo mismo y comparé: 50 de 50 endpoints GET devolvieron respuestas idénticas byte a byte, y pasaron las 17 pruebas funcionales. También probé crear, leer y borrar en la base. Los cuatro salieron a producción, igual que las siete operaciones.
 

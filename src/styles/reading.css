@@ -32,34 +32,38 @@
   text-wrap: pretty;
 }
 
-/* Who wrote this and how to reach them. */
+/* Who wrote this and how to reach them. One line on desktop. */
 .colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-6);
   width: min(100%, var(--measure-read));
   margin-top: var(--chapter);
-  padding-top: var(--s-6);
+  padding-top: var(--s-5);
   border-top: 1px solid var(--line);
-}
-.colophon-name {
-  font-weight: 600;
-  font-size: var(--body);
-  color: var(--fg);
-}
-.colophon-role {
   font-size: var(--small);
+}
+.colophon-who {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.colophon-who strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+.colophon-dim {
   color: var(--dim);
-  margin-top: var(--s-1);
 }
 .colophon-links {
   display: flex;
-  gap: var(--s-3);
-  margin-top: var(--s-3);
+  gap: var(--s-5);
+}
+.colophon-links .go {
   font-size: var(--small);
-}
-.colophon-links a {
-  color: var(--accent);
-}
-.colophon-links span {
-  color: var(--dim);
+  font-weight: 500;
 }
 
 /* One piece opens the page. */

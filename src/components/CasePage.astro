@@ -15,7 +15,6 @@ import Shot from "./work/Shot.astro";
 import SoffiaDemo from "./work/SoffiaDemo.astro";
 import BookingRace from "./work/BookingRace.astro";
 import Evals from "./work/Evals.astro";
-import Colophon from "./Colophon.astro";
 import Glyph from "./work/Glyph.astro";
 import Rail from "./Rail.astro";
 import Viewer from "./Viewer.astro";
@@ -75,20 +74,22 @@ const sections = headings.filter((h) => h.depth === 2);
       <Rail label={t.contents} sections={sections} />
       <div class="prose"><Content components={components} /></div>
     </div>
-    <Colophon locale={locale} />
-    <div class="after-case">
-      <div>
-        <small>{t.next}</small><a
-          class="next"
-          href={localizedPath(locale, `/work/${next.slug}`)}
-          >{titles[next.slug] ?? next.title}</a
-        >
+    <footer class="after-case">
+      <div class="after-who">
+        <span class="after-author">
+          <strong>{SITE.author}</strong>
+          <span class="after-dim">Backend & AI Engineer</span>
+        </span>
+        <span class="after-links">
+          <a class="go" href={`mailto:${SITE.email}`}>{t.talk}</a>
+          <a class="go" href={localizedPath(locale, "/work")}>{t.back}</a>
+        </span>
       </div>
-      <p>
-        <a class="go" href={localizedPath(locale, "/work")}>{t.back}</a>
-        <a class="go" href={`mailto:${SITE.email}`}>{t.talk}</a>
-      </p>
-    </div>
+      <a class="next" href={localizedPath(locale, `/work/${next.slug}`)}>
+        <small>{t.next}</small>
+        {titles[next.slug] ?? next.title}
+      </a>
+    </footer>
   </main>
   <Viewer />
 </Site>

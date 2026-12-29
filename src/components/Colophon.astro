@@ -1,7 +1,8 @@
 ---
 /**
- * Editorial footer after every article. Name, role, contact.
- * No form, no newsletter, no popup. Just a way to write back.
+ * Editorial close after every article and case study.
+ * One line on desktop: name in accent, then the links with the same
+ * underline animation the rest of the site uses.
  */
 import { SITE } from "../data/site";
 import type { Locale } from "../lib/i18n";
@@ -11,14 +12,24 @@ interface Props {
 const es = Astro.props.locale === "es";
 ---
 
-<footer class="colophon">
-  <p class="colophon-name">{SITE.author}</p>
-  <p class="colophon-role">Backend & AI Engineer, Lima.</p>
-  <p class="colophon-links">
-    <a href={`mailto:${SITE.email}`}>{es ? "Escribirme" : "Write to me"}</a>
-    <span aria-hidden="true">·</span>
-    <a href="https://github.com/roddcode">GitHub</a>
-    <span aria-hidden="true">·</span>
-    <a href="/feed.xml">RSS</a>
-  </p>
+<footer
+  class="colophon"
+  role="contentinfo"
+  aria-label={es ? "Autor" : "Author"}
+>
+  <span class="colophon-who">
+    <strong>{SITE.author}</strong>
+    <span class="colophon-dim"
+      >{
+        es ? "Backend & AI Engineer, Lima" : "Backend & AI Engineer, Lima"
+      }</span
+    >
+  </span>
+  <span class="colophon-links">
+    <a class="go" href={`mailto:${SITE.email}`}
+      >{es ? "Escribirme" : "Write to me"}</a
+    >
+    <a class="go" href="https://github.com/roddcode">GitHub</a>
+    <a class="go" href="/feed.xml">RSS</a>
+  </span>
 </footer>

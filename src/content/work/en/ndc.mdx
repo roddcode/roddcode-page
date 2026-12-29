@@ -28,7 +28,7 @@ To track down errors like that I left a trace per transaction with Serilog, Graf
 
 ## Four repositories and one engineer
 
-Apart from the integration, four repositories on .NET Core 3.1 and .NET 6 had to reach .NET 10. I was the engineer. They were the flight engine, its backend, expenses and ticketing.
+Apart from the integration, I migrated the agencies, users, roles and permissions module from PHP to Angular and .NET. And four repositories on .NET Core 3.1 and .NET 6 had to reach .NET 10. I was the engineer. They were the flight engine, its backend, expenses and ticketing.
 
 A migration goes well when nobody notices. I had .NET 6 and .NET 10 answer the same requests and compared them: 50 out of 50 GET endpoints returned byte-for-byte identical responses, and all 17 functional tests passed. I also tested creating, reading and deleting records. All four shipped to production, and so did the seven operations.
 
