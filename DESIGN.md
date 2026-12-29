@@ -134,7 +134,7 @@ One light answers to the pointer everywhere. `src/scripts/glow.js` draws it in l
 | Copy          | Two sheets come apart in matrix order, then the check is written | 0.38s, stays 1.6s                     |
 | Name in text  | Its card opens 6px above and glides to the next name             | 0.22s wait, 0.18s to reach it         |
 | Card          | Accent light on the border near the pointer                      | 220px, 150ms in, 450ms out            |
-| Screenshot    | Leans toward the pointer, dots light up around it                | scale 1.05, 0.7s; dots 260px          |
+| Screenshot    | Border light follows pointer, cue unfolds, picture stays still   | 220px edge, cue 0.3s                  |
 | Open picture  | Grows from the text, returns to it                               | 0.38s in, 0.28s out                   |
 | Inside it     | Zooms where you click, drag, wheel, pinch or keys                | up to 400%, 0.3s                      |
 | Button        | Dots under the pointer, press to 0.97                            | 70px                                  |
@@ -149,7 +149,7 @@ Rules:
 
 ## Replicas and screenshots
 
-The home page and cases use working replicas with made-up data. SoffIA and METEOR also have redacted screenshots. They sit on a mat of dots and open in the viewer, never on another page: the picture grows from its place and returns to it. Escape, the back button, a click outside or pulling it down closes it. A picture earns its place when it proves something the text claims, and its caption says what to look at. Real customers' names and data never appear; made-up data is said to be made up. In the Air Europa demo the web fee is a block you click or drag out before paying. A demo needs no caption: if it has to be explained, change the demo.
+The home page and cases use working replicas with made-up data. SoffIA and METEOR also have redacted screenshots. They sit still in a plain bezel with border light and open in the viewer, never on another page: the picture grows from its place and returns to it. Escape, the back button, a click outside or pulling it down closes it. A picture earns its place when it proves something the text claims, and its caption says what to look at. Real customers' names and data never appear; made-up data is said to be made up. In the Air Europa demo the web fee is a block you click or drag out before paying. A demo needs no caption: if it has to be explained, change the demo.
 
 ## Copy
 

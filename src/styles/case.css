@@ -1,6 +1,6 @@
 .case-page {
   padding-top: var(--s-8);
-  padding-bottom: var(--chapter);
+  padding-bottom: var(--s-7);
 }
 .case-page h1 {
   max-width: 14em;
@@ -143,62 +143,6 @@
 }
 .prose .broad .minutes {
   margin: 0;
-}
-/* One closing block: who wrote this, how to reach them, and where to go next. */
-.after-case {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: var(--s-6);
-  flex-wrap: wrap;
-  width: min(100%, var(--measure-read));
-  margin-top: var(--chapter);
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--line);
-}
-.after-who {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-}
-.after-author {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s-3);
-  font-size: var(--small);
-}
-.after-author strong {
-  font-weight: 600;
-  color: var(--accent);
-}
-.after-dim {
-  color: var(--dim);
-}
-.after-links {
-  display: flex;
-  gap: var(--s-5);
-}
-.after-links .go {
-  font-size: var(--small);
-  font-weight: 500;
-}
-.after-case small {
-  color: var(--dim);
-  font-size: var(--small);
-  display: block;
-}
-.after-case .next {
-  line-height: 1.12;
-  display: block;
-  margin-top: var(--s-2);
-  font-size: var(--t-2);
-  letter-spacing: -0.035em;
-  font-weight: 500;
-  transition: color var(--fast);
-  text-align: right;
-}
-.after-case .next:hover {
-  color: var(--accent);
 }
 .case-page .opening {
   display: grid;

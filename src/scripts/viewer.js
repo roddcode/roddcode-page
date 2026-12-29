@@ -142,18 +142,10 @@ addEventListener("resize", () => {
 });
 
 for (const link of $$(".shot .zoom")) {
-  const mat = document.createElement("span");
-  mat.className = "mat";
-  link.prepend(mat);
   link.addEventListener("click", (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     open(link);
-  });
-  link.addEventListener("pointermove", (e) => {
-    const r = link.getBoundingClientRect();
-    link.style.setProperty("--px", (e.clientX - r.x) / r.width);
-    link.style.setProperty("--py", (e.clientY - r.y) / r.height);
   });
 }
 

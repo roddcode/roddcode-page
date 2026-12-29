@@ -1,6 +1,6 @@
 .reader,
 .archive {
-  padding-block: var(--s-8) var(--chapter);
+  padding-block: var(--s-8) var(--s-7);
   overflow-wrap: break-word;
 }
 .archive > p:not(.rss) {
@@ -21,7 +21,6 @@
   width: 100%;
 }
 .archive small,
-.onward small,
 .opening p {
   color: var(--dim);
   font-size: var(--small);
@@ -32,43 +31,8 @@
   text-wrap: pretty;
 }
 
-/* Who wrote this and how to reach them. One line on desktop. */
-.colophon {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-2) var(--s-6);
-  width: min(100%, var(--measure-read));
-  margin-top: var(--chapter);
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--line);
-  font-size: var(--small);
-}
-.colophon-who {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s-3);
-}
-.colophon-who strong {
-  font-weight: 600;
-  color: var(--accent);
-}
-.colophon-dim {
-  color: var(--dim);
-}
-.colophon-links {
-  display: flex;
-  gap: var(--s-5);
-}
-.colophon-links .go {
-  font-size: var(--small);
-  font-weight: 500;
-}
-
 /* One piece opens the page. */
-.lead,
-.onward {
+.lead {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: var(--s-6) var(--s-7);
@@ -91,13 +55,11 @@
   line-height: 1.55;
 }
 .lead h2,
-.onward h2,
 .archive h3 {
   transition: color var(--fast);
 }
 .lead:hover h2,
 .lead:focus-visible h2,
-.onward:hover h2,
 .archive [data-row]:hover h3,
 .archive [data-row]:focus-visible h3 {
   color: var(--accent);
@@ -226,19 +188,6 @@
     padding-left: var(--s-4);
     border-left: 2px solid var(--accent);
   }
-}
-.onward {
-  grid-template-columns: 200px minmax(0, 1fr);
-  margin-top: var(--chapter);
-  padding-top: var(--s-6);
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-}
-.onward .glyph {
-  height: 130px;
-}
-.onward .open {
-  max-width: 40em;
 }
 
 /* Things to touch. */
@@ -369,14 +318,12 @@
     order: -1;
     height: 130px;
   }
-  .archive [data-row],
-  .onward {
+  .archive [data-row] {
     grid-template-columns: 76px minmax(0, 1fr);
     gap: var(--s-4);
     align-items: start;
   }
-  .archive [data-row] .glyph,
-  .onward .glyph {
+  .archive [data-row] .glyph {
     height: 76px;
   }
   .reader .prose {

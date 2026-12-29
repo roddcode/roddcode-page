@@ -9,6 +9,7 @@ import Outage from "./Outage.astro";
 import Rail from "./Rail.astro";
 import Sixteen from "./Sixteen.astro";
 import Colophon from "./Colophon.astro";
+import PixelIcon from "./PixelIcon.astro";
 import Glyph from "./work/Glyph.astro";
 import { render } from "astro:content";
 import { articles, KINDS, PATH } from "../lib/writing";
@@ -75,15 +76,29 @@ const components = {
         }
         <div class="prose"><Content components={components} /></div>
       </div>
-      <Colophon locale={locale} />
     </article>
-    <a class="onward" href={`${archive}/${next.entry.id}`}>
-      <Glyph of={next.entry.id} drive="hover" />
-      <span>
-        <small>{es ? "Para seguir" : "Read next"}</small>
-        <h2>{next.entry.data.title}</h2>
-        <span class="open">{next.opening}</span>
-      </span>
-    </a>
+    <section class="closing" aria-label={es ? "Para seguir" : "Read next"}>
+      <a class="onward" href={`${archive}/${next.entry.id}`}>
+        <span class="stage-copy">
+          <small class="stage-meta">
+            <span>{es ? "Para seguir" : "Read next"}</span>
+            <span aria-hidden="true">·</span>
+            <span>{KINDS[next.kind][locale]}</span>
+            <span aria-hidden="true">·</span>
+            <span class="px">{next.minutes} min</span>
+          </small>
+          <h2 class="stage-title">{next.entry.data.title}</h2>
+          <span class="open stage-desc">{next.opening}</span>
+          <span class="stage-cue">
+            <span>{es ? "Seguir leyendo" : "Continue reading"}</span>
+            <PixelIcon name="arrow" class="stage-arrow" />
+          </span>
+        </span>
+        <span class="stage-art">
+          <Glyph of={next.entry.id} drive="hover" />
+        </span>
+      </a>
+      <Colophon locale={locale} context="writing" />
+    </section>
   </main>
 </Site>

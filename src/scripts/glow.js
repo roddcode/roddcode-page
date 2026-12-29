@@ -1,4 +1,4 @@
-import { $$, BAYER, isLight, onSky, still } from "./dither.js";
+import { $, $$, BAYER, isLight, live, onSky, still } from "./dither.js";
 
 // One light for everything that answers to the pointer. In lists it is a plate
 // that glides between rows, with dots that wake up from where you came in. On
@@ -177,9 +177,33 @@ for (const list of $$(".trail")) {
   });
 }
 
-for (const el of $$(".edge, .btn"))
+for (const el of $$(".edge, .btn, .onward"))
   el.addEventListener("pointermove", (e) => {
     const box = el.getBoundingClientRect();
     el.style.setProperty("--mx", `${e.clientX - box.left}px`);
     el.style.setProperty("--my", `${e.clientY - box.top}px`);
   });
+
+/* Copy buttons anywhere on the site share the same matrix dissolve. */
+const said = $("#said") ?? $("[data-copy-status]");
+for (const b of $$(".copy")) {
+  const text = b.dataset.copy ?? b.textContent.trim();
+  if (!b.dataset.copy && live.copy)
+    b.setAttribute("aria-label", `${live.copy} ${text}`);
+  let timer = 0;
+  b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      b.setAttribute("data-done", "");
+      if (said) said.textContent = b.dataset.copied ?? live.copied ?? "";
+    } catch {
+      getSelection()?.selectAllChildren(b);
+      return;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      b.removeAttribute("data-done");
+      if (said) said.textContent = "";
+    }, 1600);
+  });
+}

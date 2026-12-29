@@ -225,7 +225,10 @@ Projects only: the cases first, laid out as on the home page, then one short lis
 
 ### Colophon
 
-- **Props:** `locale`. Editorial footer after every article: name, role, email, GitHub and RSS. No form, no popup.
+Shared sign-off bar tucked directly under the next-piece card on cases and articles.
+
+- **Props:** `locale`. `context`, optional `"case"` or `"writing"` (default `"writing"`) to choose the mail label and links.
+- **Keyboard and reduced motion:** native links and buttons; the copy button dissolves its pixel sheets into a check without motion delay when reduced motion is on.
 
 ### Legal
 

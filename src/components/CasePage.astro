@@ -15,6 +15,8 @@ import Shot from "./work/Shot.astro";
 import SoffiaDemo from "./work/SoffiaDemo.astro";
 import BookingRace from "./work/BookingRace.astro";
 import Evals from "./work/Evals.astro";
+import Colophon from "./Colophon.astro";
+import PixelIcon from "./PixelIcon.astro";
 import Glyph from "./work/Glyph.astro";
 import Rail from "./Rail.astro";
 import Viewer from "./Viewer.astro";
@@ -74,22 +76,30 @@ const sections = headings.filter((h) => h.depth === 2);
       <Rail label={t.contents} sections={sections} />
       <div class="prose"><Content components={components} /></div>
     </div>
-    <footer class="after-case">
-      <div class="after-who">
-        <span class="after-author">
-          <strong>{SITE.author}</strong>
-          <span class="after-dim">Backend & AI Engineer</span>
+    <section class="closing" aria-label={t.next}>
+      <a
+        class="stage-card edge"
+        href={localizedPath(locale, `/work/${next.slug}`)}
+      >
+        <span class="stage-copy">
+          <small class="stage-meta">
+            <span>{t.next}</span>
+            <span aria-hidden="true">·</span>
+            <span class="px">{next.period}</span>
+          </small>
+          <span class="stage-title">{titles[next.slug] ?? next.title}</span>
+          <span class="stage-desc">{next.summary}</span>
+          <span class="stage-cue">
+            <span>{pages.workPage.how}</span>
+            <PixelIcon name="arrow" class="stage-arrow" />
+          </span>
         </span>
-        <span class="after-links">
-          <a class="go" href={`mailto:${SITE.email}`}>{t.talk}</a>
-          <a class="go" href={localizedPath(locale, "/work")}>{t.back}</a>
+        <span class="stage-art">
+          <Glyph of={next.slug} drive="hover" />
         </span>
-      </div>
-      <a class="next" href={localizedPath(locale, `/work/${next.slug}`)}>
-        <small>{t.next}</small>
-        {titles[next.slug] ?? next.title}
       </a>
-    </footer>
+      <Colophon locale={locale} context="case" />
+    </section>
   </main>
   <Viewer />
 </Site>

@@ -1,35 +1,68 @@
 ---
 /**
- * Editorial close after every article and case study.
- * One line on desktop: name in accent, then the links with the same
- * underline animation the rest of the site uses.
+ * Shared author sign-off bar tucked directly beneath the next-piece card on
+ * cases and articles: identity, split mail + copy control, and contextual links.
  */
+import { getPages } from "../data/pages";
 import { SITE } from "../data/site";
-import type { Locale } from "../lib/i18n";
+import { localizedPath, type Locale } from "../lib/i18n";
+import CopyIcon from "./CopyIcon.astro";
+
 interface Props {
   locale: Locale;
+  /** Chooses the mail label and navigation links for a case or an article. */
+  context?: "case" | "writing";
 }
-const es = Astro.props.locale === "es";
+
+const { locale, context = "writing" } = Astro.props;
+const es = locale === "es";
+const pages = getPages(locale);
+const talk =
+  context === "case" ? pages.casePage.talk : es ? "Escribirme" : "Write to me";
 ---
 
-<footer
-  class="colophon"
-  role="contentinfo"
-  aria-label={es ? "Autor" : "Author"}
->
+<footer class="colophon" aria-label={es ? "Autor" : "Author"}>
+  <span class="sr" data-copy-status role="status"></span>
   <span class="colophon-who">
     <strong>{SITE.author}</strong>
-    <span class="colophon-dim"
-      >{
-        es ? "Backend & AI Engineer, Lima" : "Backend & AI Engineer, Lima"
-      }</span
-    >
+    <span class="colophon-dim">Backend & AI Engineer</span>
   </span>
-  <span class="colophon-links">
-    <a class="go" href={`mailto:${SITE.email}`}
-      >{es ? "Escribirme" : "Write to me"}</a
-    >
-    <a class="go" href="https://github.com/roddcode">GitHub</a>
-    <a class="go" href="/feed.xml">RSS</a>
-  </span>
+  <div class="colophon-acts">
+    <span class:list={["mail", context === "case" ? "compact" : "quiet"]}>
+      <a
+        class:list={["btn", context === "case" && "solid"]}
+        href={`mailto:${SITE.email}`}>{talk}</a
+      >
+      <button
+        class:list={["btn", "copy", context === "case" && "solid"]}
+        type="button"
+        data-copy={SITE.email}
+        data-copied={es ? "Copiado" : "Copied"}
+        aria-label={pages.end.copy}
+      >
+        <CopyIcon />
+      </button>
+    </span>
+    <span class="colophon-links">
+      {
+        context === "case" ? (
+          <a class="go" href={localizedPath(locale, "/work")}>
+            {pages.casePage.back}
+          </a>
+        ) : (
+          <a class="go" href={localizedPath(locale, "/writing")}>
+            {pages.writing.all}
+          </a>
+        )
+      }
+      <a class="go" href={SITE.github} target="_blank" rel="noopener">GitHub</a>
+      {
+        context === "writing" && (
+          <a class="go" href={es ? "/feed-es.xml" : "/feed.xml"}>
+            RSS
+          </a>
+        )
+      }
+    </span>
+  </div>
 </footer>

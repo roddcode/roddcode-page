@@ -348,3 +348,323 @@ nav [aria-current] {
   opacity: 0.32;
   transition-duration: var(--fast);
 }
+
+/* The sheets come apart in matrix order; then the check is written. */
+.copy-icon {
+  flex: none;
+  width: 16.5px;
+  height: 16.5px;
+  fill: currentColor;
+  shape-rendering: crispedges;
+}
+.copy-icon rect {
+  transition: opacity 1ms;
+}
+.copy-icon .check rect,
+[data-done] .copy-icon .sheets rect {
+  opacity: 0;
+}
+[data-done] .copy-icon .check rect {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-done] .copy-icon .sheets rect,
+  .copy-icon .check rect {
+    transition-delay: calc(var(--n) * 9ms);
+  }
+  [data-done] .copy-icon .check rect {
+    transition-delay: calc(130ms + var(--n) * 24ms);
+  }
+  .copy-icon .sheets rect {
+    transition-delay: calc(110ms + var(--n) * 9ms);
+  }
+}
+
+/* One address, two things to do with it. */
+.mail {
+  display: inline-flex;
+  gap: var(--s-0);
+}
+.mail .btn:first-child {
+  border-radius: var(--r-2) 0 0 var(--r-2);
+}
+.mail .btn.copy {
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+  margin: 0;
+  border-radius: 0 var(--r-2) var(--r-2) 0;
+}
+.mail .btn.solid:hover {
+  transform: none;
+}
+.mail .btn:active .copy-icon {
+  scale: 0.85;
+}
+.mail.quiet .btn,
+.mail.compact .btn {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  font-size: var(--small);
+  font-weight: 600;
+}
+.mail.quiet .btn {
+  font-weight: 550;
+  background: var(--card);
+}
+.mail.quiet .btn.copy,
+.mail.compact .btn.copy {
+  width: 42px;
+  padding: 0;
+}
+.mail.quiet .btn.copy {
+  color: var(--dim);
+}
+.mail.quiet .btn.copy:hover,
+.mail.quiet .btn.copy[data-done] {
+  color: var(--accent);
+}
+.mail.quiet .btn.copy[data-done] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Unified closing for cases and articles: interactive portal card + quiet sign-off. */
+.closing {
+  margin-top: var(--s-8);
+}
+.stage-card,
+.onward {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--s-6) var(--s-7);
+  align-items: center;
+  padding: var(--s-6);
+  border-radius: var(--r-3);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform var(--fast) var(--ease),
+    box-shadow var(--fast);
+}
+/* Bayer dot spotlight that wakes up around the pointer, reusing glow.js coordinates. */
+.stage-card:before,
+.onward:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+      from 270deg at var(--s-0) var(--s-0),
+      var(--accent) 90deg,
+      transparent 0
+    )
+    0 0 / 6px 6px;
+  mask: radial-gradient(
+    320px circle at var(--mx, 78%) var(--my, 50%),
+    rgb(0 0 0 / 28%),
+    transparent 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+}
+/* Same accent edge light as .edge, applied to .onward without altering its class list. */
+.onward:after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: var(--s-0);
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 0),
+    var(--accent),
+    transparent
+  );
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+}
+.stage-card:focus-visible,
+.onward:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.stage-card:active,
+.onward:active {
+  transform: scale(0.994);
+}
+.stage-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+.stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--small);
+  color: var(--dim);
+}
+.stage-title {
+  display: block;
+  font-size: var(--t-2);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+  text-wrap: balance;
+  transition: color var(--fast);
+}
+.stage-desc {
+  display: block;
+  max-width: var(--measure);
+  margin: 0;
+  font-size: var(--body);
+  line-height: 1.5;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+.stage-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  font-size: var(--small);
+  font-weight: 550;
+  color: var(--fg);
+  transition: color var(--fast);
+}
+.stage-cue > span {
+  padding: var(--s-1) 0;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 2px) /
+    100% 1px no-repeat;
+  transition: background-size 0.4s var(--ease);
+}
+.stage-arrow {
+  width: 16px;
+  height: 16px;
+  color: var(--dim);
+  transition:
+    transform var(--calm) var(--ease),
+    color var(--fast);
+}
+/* The dithered glyph breathes directly on the card surface, without a second grid. */
+.stage-art {
+  display: grid;
+  place-items: center;
+}
+.stage-art .glyph {
+  display: block;
+  width: 100%;
+  height: 204px;
+}
+@media (hover: hover) {
+  .stage-card:hover:before,
+  .onward:hover:before,
+  .onward:hover:after {
+    opacity: 1;
+    transition-duration: var(--fast);
+  }
+  .stage-card:hover .stage-title,
+  .onward:hover .stage-title,
+  .stage-card:hover .stage-cue,
+  .onward:hover .stage-cue,
+  .stage-card:hover .stage-arrow,
+  .onward:hover .stage-arrow {
+    color: var(--accent);
+  }
+  .stage-card:hover .stage-cue > span,
+  .onward:hover .stage-cue > span {
+    background-size: 0 1px;
+    background-position: 100% calc(100% - 2px);
+  }
+  .stage-card:hover .stage-arrow,
+  .onward:hover .stage-arrow {
+    transform: translateX(5px);
+  }
+}
+.stage-card:focus-visible .stage-title,
+.onward:focus-visible .stage-title,
+.stage-card:focus-visible .stage-cue,
+.onward:focus-visible .stage-cue,
+.stage-card:focus-visible .stage-arrow,
+.onward:focus-visible .stage-arrow {
+  color: var(--accent);
+}
+.stage-card:focus-visible .stage-cue > span,
+.onward:focus-visible .stage-cue > span {
+  background-size: 0 1px;
+  background-position: 100% calc(100% - 2px);
+}
+.stage-card:focus-visible .stage-arrow,
+.onward:focus-visible .stage-arrow {
+  transform: translateX(5px);
+}
+
+/* Quiet author sign-off tucked directly beneath the portal card. */
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-6);
+  margin-top: var(--s-5);
+  padding: var(--s-2) 0 0;
+  font-size: var(--small);
+}
+.colophon-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-0) var(--s-3);
+}
+.colophon-who strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+.colophon-dim {
+  color: var(--dim);
+}
+.colophon-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+}
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+}
+.colophon-links .go {
+  font-size: var(--small);
+  font-weight: 550;
+}
+@media (max-width: 760px) {
+  .stage-card,
+  .onward {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    padding: var(--s-5);
+  }
+  .stage-art {
+    order: -1;
+  }
+  .stage-art .glyph {
+    height: 150px;
+  }
+}
+@media (max-width: 420px) {
+  .colophon .mail .btn:first-child {
+    padding: 0 var(--s-3);
+  }
+}

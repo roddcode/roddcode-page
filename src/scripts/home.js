@@ -18,28 +18,6 @@ for (const a of $$(".posts [data-row]")) {
   a.addEventListener("focus", show);
 }
 
-/* Copy */
-const said = $("#said");
-for (const b of $$(".copy")) {
-  const text = b.dataset.copy ?? b.textContent.trim();
-  // A button that already says what it copies keeps its own name.
-  if (!b.dataset.copy) b.setAttribute("aria-label", `${live.copy} ${text}`);
-  b.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      b.setAttribute("data-done", "");
-      said.textContent = live.copied;
-    } catch {
-      getSelection().selectAllChildren(b);
-      return;
-    }
-    setTimeout(() => {
-      b.removeAttribute("data-done");
-      said.textContent = "";
-    }, 1600);
-  };
-}
-
 /* For whoever opens the console: the square that draws the page. */
 console.log(
   `%c${BAYER.map((n, i) => String(n).padStart(3) + (i % 4 === 3 ? "\n" : "")).join("")}%c${live.console}`,

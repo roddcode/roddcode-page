@@ -286,57 +286,7 @@ h1 span {
   }
 }
 
-/* The sheets come apart in matrix order; then the check is written. */
-.copy-icon {
-  flex: none;
-  width: 16.5px;
-  height: 16.5px;
-  fill: currentColor;
-  shape-rendering: crispedges;
-}
-.copy-icon rect {
-  transition: opacity 1ms;
-}
-.copy-icon .check rect,
-[data-done] .copy-icon .sheets rect {
-  opacity: 0;
-}
-[data-done] .copy-icon .check rect {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-done] .copy-icon .sheets rect,
-  .copy-icon .check rect {
-    transition-delay: calc(var(--n) * 9ms);
-  }
-  [data-done] .copy-icon .check rect {
-    transition-delay: calc(130ms + var(--n) * 24ms);
-  }
-  .copy-icon .sheets rect {
-    transition-delay: calc(110ms + var(--n) * 9ms);
-  }
-}
-/* One address, two things to do with it. */
-.mail {
-  display: flex;
-  gap: var(--s-0);
-}
-.mail .btn:first-child {
-  border-radius: var(--r-2) 0 0 var(--r-2);
-}
-.mail .btn.copy {
-  justify-content: center;
-  width: 48px;
-  padding: 0;
-  margin: 0;
-  border-radius: 0 var(--r-2) var(--r-2) 0;
-}
-.mail .btn.solid:hover {
-  transform: none;
-}
-.mail .btn:active .copy-icon {
-  scale: 0.85;
-}
+/* Shared .copy-icon and .mail styles live in site.css. */
 .bye {
   margin-top: var(--s-2);
   color: var(--dim);
