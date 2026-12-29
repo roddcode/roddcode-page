@@ -144,6 +144,12 @@
 .prose .broad .minutes {
   margin: 0;
 }
+.case-page .colophon {
+  width: min(100%, var(--measure-read));
+  margin-top: var(--chapter);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+}
 .after-case {
   display: flex;
   justify-content: space-between;

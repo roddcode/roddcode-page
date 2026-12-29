@@ -15,6 +15,7 @@ import Shot from "./work/Shot.astro";
 import SoffiaDemo from "./work/SoffiaDemo.astro";
 import BookingRace from "./work/BookingRace.astro";
 import Evals from "./work/Evals.astro";
+import Colophon from "./Colophon.astro";
 import Glyph from "./work/Glyph.astro";
 import Rail from "./Rail.astro";
 import Viewer from "./Viewer.astro";
@@ -74,6 +75,7 @@ const sections = headings.filter((h) => h.depth === 2);
       <Rail label={t.contents} sections={sections} />
       <div class="prose"><Content components={components} /></div>
     </div>
+    <Colophon locale={locale} />
     <div class="after-case">
       <div>
         <small>{t.next}</small><a
