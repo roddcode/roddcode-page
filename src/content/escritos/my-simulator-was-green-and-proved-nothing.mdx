@@ -1,0 +1,78 @@
+---
+title: "Mi simulador estaba en verde y no probaba nada"
+summary: "Un catador que nunca se ha cruzado con veneno tiene un historial impecable. Mi simulador de pagos también lo tenía."
+---
+
+El rey tiene un catador. Lleva un año probando la sopa antes que él y ni una sola vez ha dicho que no la toque. Historial impecable. El rey duerme tranquilo.
+
+Un día la cocinera pregunta si en todo ese año alguien ha intentado envenenarlo.
+
+Nadie.
+
+Entonces lo que tienen es un señor que cena gratis.
+
+Yo programé a ese señor. Se llama `test_engine_never_confirms_the_wrong_payment` y en su primer día no encontró nada malo.
+
+## La sopa
+
+[payment-reconciliation](https://github.com/roddcode/payment-reconciliation) recibe avisos de Yape y filas de un estado de cuenta, y decide qué aviso corresponde a qué fila. Lo peor que puede hacer es confirmar un pago con el dinero de otra persona.
+
+Para saber si lo hacía, escribí un simulador. Inventa una tienda y sabe qué pagos ocurrieron de verdad. Después estropea las pruebas: pierde avisos, repite otros, entrega algunos tarde, borra filas y referencias. El programa recibe lo que quedó y el simulador compara cada confirmación con la verdad, que el programa nunca ve.
+
+Lo corrí. Ningún pago equivocado.
+
+Me habría quedado contento, pero ese mismo día había corregido un error justo de ese tipo. Había sobrevivido a 503 pruebas en verde y siete revisiones aprobadas. O sea que yo tenía veneno en casa, en un frasco con etiqueta: `9d44dc4^`.<Note>En Git, el `^` es «el commit anterior a este». `9d44dc4` es el arreglo; `9d44dc4^`, el programa con el error todavía dentro.</Note>
+
+Le serví al simulador el motor viejo, el que confirmaba pagos equivocados.
+
+Verde también.
+
+## La suerte de adivinar
+
+El error era este. Si dos pagos del mismo monto traían la misma referencia, el motor viejo no reconocía la duda: elegía la fila de la fecha más cercana.
+
+Ana paga S/ 10.00 a las 23:55 y su teléfono manda el aviso diez minutos después, ya en el día siguiente. Beto paga S/ 10.00 a las 00:00 y su aviso se pierde.
+
+|      | Pagó          | Aviso         | Fila del banco |
+| ---- | ------------- | ------------- | -------------- |
+| Ana  | lunes, 23:55  | martes, 00:05 | lunes          |
+| Beto | martes, 00:00 | se perdió     | martes         |
+
+Queda un solo aviso, con fecha del martes, y dos filas. El motor viejo elige la del martes. Es la de Beto.
+
+Para que falle tienen que pasar las dos cosas a la vez. Si el aviso de Ana no se atrasa, la fecha más cercana es la correcta y adivinar sale bien. Si el de Beto también llega, el motor ve dos y dos, y no confirma nada. En la tienda que yo había inventado, las dos desgracias nunca coincidían. El simulador no estaba mintiendo. Le había tocado un año tranquilo.
+
+## Echarle algo a la sopa
+
+El arreglo fue apuntar los casos al azar hacia ese rincón: un solo monto, una sola referencia, pagos pegados a la medianoche, avisos que se pierden y avisos que llegan tarde. Luego, otra vez el motor viejo.
+
+```bash
+git checkout 9d44dc4^ -- src/payment_reconciliation/reconciliation
+uv run pytest tests/test_evidence_simulator.py
+```
+
+Esta vez avisó. Lo corrí con seis semillas distintas y lo detectó en cuatro. Con el motor corregido, las tres semillas que probé pasaron.
+
+Las otras dos pasaron con el error dentro. Cada corrida prueba cien casos al azar, y cien casos a veces no llegan al rincón. Un caso que apareció al azar conviene dejarlo escrito aparte, con nombre y hora, para que la próxima vez no dependa de la suerte.
+
+## Cuando ya se le podía creer
+
+Recién entonces tenía sentido mirar los resultados. Son 4 000 pagos simulados en una tienda chica con ocho precios, donde se pierde uno de cada diez avisos y falta casi un tercio de las referencias en cada lado.
+
+| Cómo decide                                | Bien  | Pago equivocado | Sin confirmar |
+| ------------------------------------------ | ----- | --------------- | ------------- |
+| Por monto y fecha                          | 1 611 | 1 725           | 1 641         |
+| Primero la referencia, luego monto y fecha | 2 493 | 861             | 759           |
+| payment-reconciliation                     | 1 391 | 0               | 1 861         |
+
+El cero no sale gratis. Mi programa confirma bien 1 102 pagos menos que el segundo método y le deja más trabajo a una persona. Tampoco es una promesa. Las tasas de fallo las elegí yo para maltratar a los tres, no las medí en ninguna billetera, y todos los datos son inventados.
+
+Hay un tercer escenario, en el que el banco repite referencias y además se pierde justo la mitad que lo delataría. Ahí el programa confirmó dos pagos equivocados. El catador tiene dos muertos, y los dos están en la documentación.
+
+## Prueba con tu propio veneno
+
+Si acabas de arreglar un error y escribiste una prueba para que no vuelva, devuelve el error un momento y córrela. Cuesta un minuto. Si sigue en verde, la prueba cuida otra cosa.
+
+Hay herramientas que hacen esto solas: cambian un `<` por un `<=`, borran una línea y miran si alguien se queja. Se llama _mutation testing_ y vale la pena. Pero un error que ya se te escapó una vez es mejor que cualquiera inventado, porque ya demostró que sabe pasar.
+
+El simulador, los casos y las tasas están en [el pull request](https://github.com/roddcode/payment-reconciliation/pull/1). El catador sigue cenando con nosotros. La cocinera ahora le guarda un plato aparte.

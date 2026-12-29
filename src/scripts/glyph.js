@@ -603,7 +603,37 @@ function knight(b, p, t) {
   };
 }
 
+/** One drop falls in the soup, and the soup is never the same again. */
+function soup({ cols, rows }, p, t) {
+  const cx = cols / 2,
+    top = rows * 0.52,
+    r = Math.min(cols * 0.34, rows * 0.62),
+    flat = 0.2,
+    fall = clamp(p * 2.4),
+    spread = soft(clamp(p * 1.7 - 0.7));
+  return (x, y) => {
+    const u = (x - cx) / r,
+      v = (y - top) / (r * flat),
+      d = Math.hypot(u, v);
+    if (d < 1) {
+      if (d > 0.88) return 4.4 - u;
+      const ripple = Math.sin(d * 17 - t * 2.6);
+      const stained = d < spread * 0.95;
+      return stained ? 3.9 + 0.9 * ripple : 1.25 + 0.3 * ripple * p;
+    }
+    const w = (y - top) / (r * 0.68);
+    if (w > 0 && u * u + w * w < 1) return 2.7 - 1.5 * u - 1.3 * w;
+    if (w > 0.94 && w < 1.12 && Math.abs(u) < 0.36) return 2;
+    if (fall > 0 && fall < 1)
+      return (
+        5.5 * spot(x, y, cx, mix(rows * 0.04, top, fall * fall), rows * 0.045)
+      );
+    return 0;
+  };
+}
+
 const scenes = {
+  "my-simulator-was-green-and-proved-nothing": soup,
   "gemini-prompt-cache-cancelled-turn": remembered,
   "two-agents-one-tool-call": knight,
   "compiling-is-not-evidence": returned,

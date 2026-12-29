@@ -34,6 +34,7 @@ export const PATH = [
   "db-fat-llm-light",
   "two-agents-one-tool-call",
   "gemini-prompt-cache-cancelled-turn",
+  "my-simulator-was-green-and-proved-nothing",
   "fourth-time-fsm-library",
   "sixteen-numbers",
   "ai-answers-too-well",

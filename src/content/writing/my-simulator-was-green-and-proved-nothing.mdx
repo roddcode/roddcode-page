@@ -1,0 +1,81 @@
+---
+title: "My simulator was green and proved nothing"
+date: "2026-12-29"
+summary: "A food taster who has never met poison has a spotless record. So did my payment simulator."
+themes: [testing, payments, python, reliability]
+kind: note
+---
+
+The king has a food taster. For a year he has tried the soup first, and not once has he said to leave it alone. A spotless record. The king sleeps well.
+
+One day the cook asks whether anyone has tried to poison him in all that time.
+
+Nobody has.
+
+Then what they have is a man who gets free dinners.
+
+I programmed that man. His name is `test_engine_never_confirms_the_wrong_payment`, and on his first day he found nothing wrong.
+
+## The soup
+
+[payment-reconciliation](https://github.com/roddcode/payment-reconciliation) takes alerts from Yape, a Peruvian payment app, and rows from a bank statement, and decides which alert belongs to which row. The worst thing it can do is confirm one person's payment with somebody else's money.
+
+To find out whether it did, I wrote a simulator. It makes up a shop and knows which payments really happened. Then it damages the evidence: it loses alerts, repeats others, delivers some late, and deletes rows and references. The program gets whatever is left, and the simulator compares every confirmation with the truth, which the program never sees.
+
+I ran it. Not one wrong payment.
+
+I would have been happy with that, except that on the same day I had fixed a bug of exactly that kind. It had survived 503 passing tests and seven approved reviews. So I had poison in the house, in a labelled jar: `9d44dc4^`.<Note>In Git, `^` means “the commit before this one”. `9d44dc4` is the fix; `9d44dc4^` is the program with the bug still in it.</Note>
+
+I served the simulator the old engine, the one that confirmed wrong payments.
+
+Green again.
+
+## Lucky guesses
+
+This was the bug. When two payments of the same amount carried the same reference, the old engine didn't admit the doubt: it took the row with the closest date.
+
+Ana pays S/ 10.00 at 23:55 and her phone sends the alert ten minutes later, when it's already the next day. Beto pays S/ 10.00 at 00:00 and his alert gets lost.
+
+|      | Paid           | Alert          | Bank row |
+| ---- | -------------- | -------------- | -------- |
+| Ana  | Monday, 23:55  | Tuesday, 00:05 | Monday   |
+| Beto | Tuesday, 00:00 | lost           | Tuesday  |
+
+What's left is one alert, dated Tuesday, and two rows. The old engine picks Tuesday's. That one is Beto's.
+
+Both things have to happen together for it to fail. If Ana's alert isn't late, the closest date is the right one and guessing works. If Beto's arrives too, the engine sees two and two and confirms nothing. In the shop I had made up, the two misfortunes never met. The simulator wasn't lying. It had been given a quiet year.
+
+## Putting something in the soup
+
+The fix was to aim the random cases at that corner: one amount, one reference, payments right up against midnight, alerts that get lost and alerts that arrive late. Then the old engine again.
+
+```bash
+git checkout 9d44dc4^ -- src/payment_reconciliation/reconciliation
+uv run pytest tests/test_evidence_simulator.py
+```
+
+This time it spoke up. I ran it with six different seeds and it caught the bug in four. With the fixed engine, the three seeds I tried passed.
+
+The other two passed with the bug inside. Each run tries a hundred random cases, and sometimes a hundred cases don't reach that corner. A case that turned up at random is worth writing down on its own, with names and times, so next time it doesn't depend on luck.
+
+## Once it could be believed
+
+Only then did it make sense to look at the results. These are 4,000 simulated payments in a small shop with eight prices, where one alert in ten gets lost and almost a third of the references are missing on each side.
+
+| How it decides                        | Right | Wrong payment | Not confirmed |
+| ------------------------------------- | ----- | ------------- | ------------- |
+| By amount and date                    | 1,611 | 1,725         | 1,641         |
+| Reference first, then amount and date | 2,493 | 861           | 759           |
+| payment-reconciliation                | 1,391 | 0             | 1,861         |
+
+The zero isn't free. My program gets 1,102 fewer payments right than the second method and leaves more work for a person. It isn't a promise either. I chose the failure rates to give all three a hard time, I didn't measure them in any wallet, and all the data is made up.
+
+There's a third scenario, where the bank reuses references and the half that would give it away is the half that gets lost. There the program confirmed two wrong payments. The taster has two deaths on his record, and both are in the documentation.
+
+## Try your own poison
+
+If you've just fixed a bug and written a test to keep it from coming back, put the bug back for a moment and run it. It takes a minute. If it stays green, that test is guarding something else.
+
+There are tools that do this on their own: they turn a `<` into a `<=`, delete a line and see if anyone complains. It's called mutation testing and it's worth your time. But a bug that has already got past you once beats any made-up one, because it has proved it knows the way.
+
+The simulator, the cases and the rates are in [the pull request](https://github.com/roddcode/payment-reconciliation/pull/1). The taster still has dinner with us. The cook keeps a separate plate for him now.
