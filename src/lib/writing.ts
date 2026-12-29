@@ -1,4 +1,5 @@
 import { getCollection, getEntry } from "astro:content";
+import { isOut } from "./due.mjs";
 import type { Locale } from "./i18n";
 /** The first two sentences of an article, as plain text. */
 function opening(body = "") {
@@ -26,8 +27,10 @@ export const KINDS = {
  */
 export const PATH = [
   "two-patients-one-slot",
+  "a-payment-notification-is-not-a-payment",
   "postgres-commit-rollback",
   "network-asymmetry",
+  "four-queries-are-not-one-moment",
   "db-fat-llm-light",
   "fourth-time-fsm-library",
   "sixteen-numbers",
@@ -35,13 +38,37 @@ export const PATH = [
   "main-character",
   "who-writes-for-humanity",
   "musashi-plants-rice",
+  "the-question-was-backwards",
   "code-was-the-easy-part",
   "domain-context-before-production-access",
   "server-centric-state",
+  "compiling-is-not-evidence",
   "ndc-payment-and-cancellation",
 ];
+/** What a reader can see today. While developing, the scheduled ones too. */
+const published = () =>
+  getCollection(
+    "writing",
+    ({ data }) => import.meta.env.DEV || isOut(data.date),
+  );
+export const paths = async () =>
+  (await published()).map(({ id }) => ({ params: { slug: id } }));
+/** The next piece of the path that is already out. */
+export const following = <T extends { entry: { id: string } }>(
+  slug: string,
+  posts: T[],
+) => {
+  const start = PATH.indexOf(slug);
+  if (start < 0) throw new Error(`${slug} has no place in PATH`);
+  const order = [...PATH.slice(start + 1), ...PATH.slice(0, start)];
+  const next = order
+    .map((id) => posts.find((p) => p.entry.id === id))
+    .find((post) => post);
+  if (!next) throw new Error(`Nothing to read after ${slug}`);
+  return next;
+};
 export async function articles(locale: Locale) {
-  const originals = await getCollection("writing");
+  const originals = await published();
   return Promise.all(
     originals
       .sort(

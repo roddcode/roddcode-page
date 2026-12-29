@@ -1,0 +1,56 @@
+---
+title: "It compiles, and that proves very little"
+date: "2027-01-05"
+summary: "You have handed in the same form for years. One day they hand it back, and nobody has changed the form."
+themes: [dotnet, migrations, testing, contracts]
+kind: note
+---
+
+You go back to the counter with the form you have been handing in for the last five years. Same stamp, same signature, same empty box. The man looks at it and slides it back under the glass.
+
+“The reference is missing.”
+
+“I've never filled that in.”
+
+“It has always said reference. Now we check.”
+
+I programmed that man, without meaning to and with zero errors in the build.
+
+## The box
+
+I was moving a flight engine from .NET 6 to .NET 10: four repositories and one engineer assigned to it, me. Other people had built the engine. Halfway through the upgrade, a shared package turned on nullable reference types, which sounds like tidying up: the compiler warns you where a value might be missing.
+
+```csharp
+public class Request
+{
+    public string Reference { get; set; }
+}
+```
+
+That line didn't change. Before, if the value was missing, the message went through and nobody looked up. With the option on, ASP.NET Core takes a `string` without a question mark to be required, and answers 400 to anyone who leaves it out.<Note>Making it optional again takes one character: `string?`. What takes a while is finding out which one.</Note>
+
+The clients were still sending the message they had always sent. The server was completely right to reject it, which is the worst way to be right.
+
+QA found the second problem. Some queries were reading tables that didn't exist in that database. PostgreSQL has a code for this, `42P01`. C# has nothing, because to C# a query is some text between quotes. It checked the spelling on the envelope and never asked whether anyone lived at that address.
+
+## The ones who weren't in the meeting
+
+The compiler checks that your code doesn't contradict itself, and that is already a lot. But a system with a few years behind it has also made promises to people who aren't in the repository: the one sending JSON from a version nobody remembers, the database somebody created by hand, the provider who answers whatever it wants whenever it wants.
+
+None of them get invited to the build. A migration moves the floor under all of them on the same day.
+
+## Both of them at the same table
+
+Nobody knew how the new system should behave better than the old one. And it had an advantage you don't often get in this job: it was still alive.
+
+So I sat them down together, like the employee who is retiring and the one taking over, and asked them the same questions. For the queries that always give the same answer, I compared byte by byte. Fifty questions, fifty identical answers. You can't do that with prices, because they depend on data that moves, so there I compared the decision each of them reached.
+
+The questions stayed written down in the pull request. Anyone who doesn't believe me can ask them again.
+
+There is a catch in this method, and it's worth saying before celebrating. If the old system had been getting something wrong for years, the new one now gets it wrong with admirable loyalty. Comparing finds differences. The mistakes they both make pass with top marks.
+
+## The queue
+
+The man at the counter wasn't lying. The box had always been there. Ask him for the rules and he'll show you, and the rules are on his side.
+
+That is what a green build is. Somebody read the whole rulebook, four times, and didn't find a single fault. Outside, the queue already went around the block.

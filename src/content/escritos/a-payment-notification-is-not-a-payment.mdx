@@ -1,0 +1,44 @@
+---
+title: "Una notificación de pago no es un pago"
+summary: "Dos clientes, dos avisos de diez soles y una sola pregunta: ¿ya te llegó el mío?"
+---
+
+Seis de la tarde en una bodega. Suena el celular: S/ 10.00. Suena otra vez: S/ 10.00. En el mostrador hay una chica con una gaseosa y un chico con una bolsa de pan.
+
+«¿Ya te llegó el mío?», pregunta él.
+
+La señora mira el teléfono. La pantalla está rajada justo donde va el nombre, y las dos veces dice lo mismo. Contesta lo único que se puede contestar con honestidad: «Me llegó uno».
+
+Quise escribir un programa que respondiera tan bien como ella. Tardé bastante más.
+
+## Tres papeles
+
+En esa bodega hay tres cosas que parecen una. El aviso dice que un teléfono mostró un texto. El extracto dice que en la cuenta hubo un movimiento. El pan sobre el mostrador dice que alguien debe diez soles.
+
+Cuando todo sale bien llegan juntas, y uno termina llamándole «pago» a la primera que suena. Hasta que el teléfono pierde la señal y repite el aviso. O alguien enseña una captura del pago de ayer, y el pan ya se fue.
+
+Hice un motor en Python que se niega a mezclar los tres papeles. Un aviso, para él, demuestra que llegó un aviso. Si quieres que diga que hay dinero, tráele el extracto, que entra por otra puerta.
+
+## Cien veces el mismo timbre
+
+Lo primero era que no se dejara impresionar por la insistencia. Le mandé el mismo aviso cien veces a la vez. Se quedó con uno, y a los otros noventa y nueve les contestó que ya lo tenía.
+
+Después le mandé el mismo aviso con otro monto. Ahí no se queda con el último ni con el primero. Lo marca como conflicto y lo deja a la vista para que alguien lo mire.
+
+## Diez y diez
+
+Queda la pregunta del chico del pan. Dos avisos de diez soles, dos movimientos de diez soles, el mismo día y sin referencia. ¿Cuál es cuál?
+
+Lo tentador es emparejarlos por orden de llegada. La pantalla se pone verde, la suma cuadra y todos se van a su casa. Casi siempre sale bien. El problema es que el programa pone la misma cara cuando sabe y cuando adivina.
+
+El mío tiene una respuesta aparte para este caso: los veinte soles están, pero no se puede decir de quién es cada diez. Es una respuesta antipática. Nadie abre un sistema de pagos para que le contesten «depende».
+
+Tampoco usa un modelo de IA para desempatar. Un modelo te daría una respuesta bien redactada, incluso con motivos. Pero lo que falta aquí es un nombre, y quedó en la parte rajada de la pantalla.
+
+## Lo que hace la señora
+
+Ella, mientras tanto, ya lo resolvió. Levantó la vista y preguntó: «¿Quién llevaba el pan?».
+
+Le tomó tres segundos y no tocó el teléfono. El dato que faltaba estaba parado enfrente.
+
+Mi motor no puede hacer eso, porque no tiene mostrador. Lo mejor que sabe hacer es dejar la pregunta sobre la mesa hasta que llegue alguien que sí lo tenga.

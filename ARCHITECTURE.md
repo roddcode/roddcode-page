@@ -37,7 +37,7 @@ Page files only choose a locale. `layouts/Site.astro` owns the head, header, lan
 
 ## Scripts
 
-`dither.js` holds the shared matrix, inks and frame loop. `sky.js`, `appointment.js`, `replicas.js` and `horizon.js` each own one part of the page, and `home.js` composes them. `demos.js` loads the demos and GSAP once the page is quiet, because they sit below the first screen. Case pages load only the pieces they show. Scripts read their strings from the `#live` JSON block that `Site.astro` prints, so no visible text is written in a script. `theme.js` announces a mode change with a `sky` event, and each canvas redraws.
+`dither.js` holds the shared matrix, inks and frame loop. `sky.js`, `appointment.js`, `replicas.js` and `horizon.js` each own one part of the page, and `home.js` composes them. `hour.js` knows when it is 10:30 in Lima and tells each of them; `eclipse.js` draws that minute and is only requested during it. `demos.js` loads the demos and GSAP once the page is quiet, because they sit below the first screen. Case pages load only the pieces they show. Scripts read their strings from the `#live` JSON block that `Site.astro` prints, so no visible text is written in a script. `theme.js` announces a mode change with a `sky` event, and each canvas redraws.
 
 GSAP handles the sequences. Layout, hover and focus are plain CSS.
 
@@ -108,6 +108,7 @@ A new interactive piece needs its sentence in `src/lib/markdown.ts`; the build f
 ## Common changes
 
 - **Add an article:** write the English file in `writing`, the Spanish one in `escritos`, its drawing in `glyph.js` and its place in `PATH`, in `src/lib/writing.ts`. Then run `pnpm social`. Tests fail if one is missing.
+- **Schedule an article:** give it a future `date`. It comes out that day at 10:00 in Lima: until then no page, feed or list names it, and `.github/workflows/publish.yml` asks for a new build when its hour comes. `pnpm dev` shows it already, and `SITE_DATE=2027-02-01 pnpm build` makes the site of that day. The file itself is readable in this public repository from the moment it is pushed.
 - **Add a project:** add one entry to `src/data/work.ts`. Use `note` for a line, `link` for an external source, `case` for a full page. A case also needs a drawing in `src/scripts/glyph.js`.
 - **Turn it into a case:** add it to `projects.ts` as `published`, write both MDX files with the same slug, and add its title in `CasePage.astro`.
 - **Change the icon:** edit a grid in `scripts/icons.mjs` and run `pnpm icons`. It writes both tab icons, the `.ico` that search results use and the one for phones.

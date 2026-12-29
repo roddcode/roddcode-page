@@ -1,8 +1,7 @@
 ---
 import Reader from "../../../components/Reader.astro";
-import { getCollection } from "astro:content";
-export const getStaticPaths = async () =>
-  (await getCollection("writing")).map(({ id }) => ({ params: { slug: id } }));
+import { paths } from "../../../lib/writing";
+export const getStaticPaths = paths;
 ---
 
 <Reader locale="en" slug={Astro.params.slug} />

@@ -1,0 +1,49 @@
+name: Publish
+
+# The site is static, so an article with a future date needs a build on its day.
+# 10:00 in Lima is 15:00 in UTC. The first run starts early and waits for the
+# hour, and the others look again. With nothing pending they do nothing.
+on:
+  schedule:
+    - cron: "13 14 * * *"
+    - cron: "9 15 * * *"
+    - cron: "17 17 * * *"
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+    inputs:
+      rehearse:
+        description: Push an empty commit, to see that the site rebuilds
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: publish
+
+jobs:
+  publish:
+    if: github.repository == 'roddcode/roddcode-page'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - id: due
+        env:
+          REHEARSE: ${{ inputs.rehearse }}
+        run: |
+          message=$(node scripts/due.mjs)
+          if [ "$REHEARSE" = true ]; then message="chore: rehearse publishing"; fi
+          echo "message=$message" >> "$GITHUB_OUTPUT"
+      # A push to main is what makes Vercel build.
+      - if: steps.due.outputs.message != ''
+        env:
+          MESSAGE: ${{ steps.due.outputs.message }}
+        run: |
+          git config user.name roddcode
+          git config user.email 141528602+roddcode@users.noreply.github.com
+          git commit --allow-empty -m "$MESSAGE"
+          git push

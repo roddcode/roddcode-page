@@ -1,0 +1,53 @@
+---
+title: "Compilar no es evidencia"
+summary: "Llevas años entregando el mismo formulario. Un día te lo devuelven, y nadie ha cambiado el formulario."
+---
+
+Vuelves a la ventanilla con el formulario que has entregado los últimos cinco años. El mismo sello, la misma firma y la misma casilla en blanco. El señor lo mira y te lo devuelve por debajo del vidrio.
+
+«Falta la referencia».
+
+«Nunca la he puesto».
+
+«Siempre dijo referencia. Ahora la revisamos».
+
+Yo programé a ese señor, sin querer y con el build en cero errores.
+
+## La casilla
+
+Estaba migrando un motor de vuelos de .NET 6 a .NET 10: cuatro repositorios y un solo ingeniero asignado, que era yo. El motor lo habían construido otros. En medio de la actualización, un paquete compartido activó los tipos de referencia anulables, que suenan a limpieza: el compilador te avisa dónde puede faltar un valor.
+
+```csharp
+public class Request
+{
+    public string Reference { get; set; }
+}
+```
+
+Esa línea no cambió. Antes, si faltaba el dato, el mensaje pasaba sin que nadie levantara la vista. Con la opción activada, ASP.NET Core entiende que un `string` sin signo de interrogación es obligatorio, y al que no lo manda le contesta 400.<Note>Para que vuelva a ser opcional basta con un carácter: `string?`. Lo largo es enterarse de cuál.</Note>
+
+Los clientes seguían enviando el mensaje de siempre. El servidor lo rechazaba con toda la razón del mundo, que es la peor manera de tener razón.
+
+El segundo problema lo encontró QA. Había consultas a tablas que en esa base no existían. PostgreSQL tiene un código para eso, `42P01`. C# no tiene nada, porque para él una consulta es un texto entre comillas. Revisó la ortografía del recado y nunca preguntó si en esa dirección vivía alguien.
+
+## Los que no estaban en la reunión
+
+El compilador comprueba que tu código no se contradiga, y eso ya es muchísimo. Pero un sistema con años encima también le ha prometido cosas a gente que no está en el repositorio: al que manda un JSON desde una versión que nadie recuerda, a la base que alguien creó a mano, al proveedor que contesta lo que quiere cuando quiere.
+
+A ninguno lo invitan al build. Una migración les cambia el piso a todos el mismo día.
+
+## Los dos en la misma mesa
+
+Quien mejor sabía cómo tenía que portarse el sistema nuevo era el viejo. Tenía una ventaja rara en este oficio: seguía vivo.
+
+Así que los senté juntos, como al empleado que se jubila con el que entra, y les hice las mismas preguntas. En las consultas que siempre responden igual comparé byte a byte. Cincuenta preguntas, cincuenta respuestas idénticas. Con los importes no se puede, porque dependen de datos que se mueven, y ahí comparé a qué decisión llegaba cada uno.
+
+Las preguntas quedaron escritas en el pull request. El que no me crea puede volver a hacerlas.
+
+Hay una trampa en este método, y conviene decirla antes de celebrar. Si el viejo llevaba años contestando mal, el nuevo ahora contesta mal con una fidelidad admirable. Comparar encuentra diferencias. Los errores que cometen los dos salen aprobados con la mejor nota.
+
+## La fila
+
+El señor de la ventanilla no mentía. La casilla siempre estuvo ahí. Si le pides el reglamento te lo enseña, y el reglamento le da la razón.
+
+Eso es un build en verde. Alguien leyó el reglamento completo, cuatro veces, y no encontró una sola falta. Afuera, la fila ya daba la vuelta a la cuadra.

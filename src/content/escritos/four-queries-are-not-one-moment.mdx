@@ -1,0 +1,46 @@
+---
+title: "Cuatro consultas no son un instante"
+summary: "En una foto panorámica se puede salir dos veces. Mi panel hacía lo mismo con el dinero."
+---
+
+Hay un truco viejo con la foto panorámica del celular. Pones a todos en fila y empiezas a girar despacio. El primero de la izquierda, apenas la cámara lo deja atrás, corre agachado por detrás de ti y se pone al final. En la foto sale dos veces, sonriendo en las dos.
+
+Nadie editó nada y cada pedazo de esa imagen es verdad, pero esa fila nunca existió.
+
+Mi panel de pagos sacaba panorámicas.
+
+## Uno aceptado, dos guardados
+
+Para dibujar la pantalla, el panel le hacía cuatro consultas a la base, una detrás de otra. Asumí que eso bastaba para retratar un momento. Iban tan rápido que quién se iba a cruzar.
+
+Así que escribí una prueba que corre agachada por detrás. Simplificada, hace esto:
+
+```sql
+SELECT count(*) FROM deliveries WHERE accepted;  -- 1
+-- aquí otra conexión guarda un aviso nuevo
+SELECT count(*) FROM observations;               -- 2
+```
+
+El panel mostró, muy serio, un aviso aceptado y dos guardados. Las dos cifras salían de la misma base y las dos eran correctas. Una sola persona sonriendo en las dos puntas.
+
+## Quieto un segundo
+
+SQLite no tenía la culpa. En modo WAL<Note>_Write-ahead logging_: lo nuevo se anota aparte y quien está leyendo sigue viendo lo de antes.</Note> deja que unos escriban mientras otros leen, y a cada consulta le enseña un estado completo de la base. El problema es que yo le había pedido cuatro fotos y las había pegado con cinta. Para pedirle una sola hay que decírselo:
+
+```sql
+BEGIN DEFERRED;
+-- las cuatro consultas, por la misma conexión
+COMMIT;
+```
+
+La foto se toma con la primera lectura. Las otras tres miran esa misma foto, aunque afuera la gente siga corriendo. Y nadie tiene que quedarse quieto: los que escriben siguen escribiendo.
+
+Lo de la misma conexión parece un detalle. Las mías abrían una cada una, así que eran cuatro fotógrafos.
+
+## La gente que sale dos veces
+
+Este error no se deja ver. No lanza una excepción ni aparece en los registros. Para encontrarlo por accidente, alguien tendría que recargar la página en el milisegundo exacto y además ponerse a sumar. Quien suma las cifras de un panel suele tener ya otra clase de problemas.
+
+Dos números juntos en una pantalla dicen algo que nadie escribió: que salieron en la misma foto. A veces uno viene de la base, el otro de una caché y el tercero de un servicio que contestó cuando pudo.
+
+La próxima vez que un panel te diga algo raro, busca al que está sonriendo en las dos puntas.

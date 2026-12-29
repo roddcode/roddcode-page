@@ -1,0 +1,49 @@
+---
+title: "Four queries are not one moment"
+date: "2027-01-19"
+summary: "You can appear twice in a panoramic photo. My dashboard was doing the same thing with money."
+themes: [sqlite, concurrency, databases, testing]
+kind: note
+---
+
+There's an old trick with the panorama mode on your phone. You line everyone up and start turning slowly. As soon as the camera has passed the first person on the left, they duck, run behind you and stand at the other end. In the photo they appear twice, smiling both times.
+
+Nobody edited anything and every piece of that picture is true, but that line of people never existed.
+
+My payments dashboard was taking panoramas.
+
+## One accepted, two saved
+
+To draw the screen, the dashboard ran four queries against the database, one after another. I assumed that was enough to capture a moment. They were so fast, who was going to get in between?
+
+So I wrote a test that ducks and runs behind the camera. Simplified, it does this:
+
+```sql
+SELECT count(*) FROM deliveries WHERE accepted;  -- 1
+-- here another connection saves a new alert
+SELECT count(*) FROM observations;               -- 2
+```
+
+With a perfectly straight face, the dashboard showed one alert accepted and two saved. Both numbers came from the same database and both were correct. One person, smiling at both ends.
+
+## Hold still for a second
+
+It wasn't SQLite's fault. In WAL mode<Note>Write-ahead logging: new data is written down separately, and whoever is reading keeps seeing what was there before.</Note> it lets some connections write while others read, and it shows each query a complete state of the database. The problem is that I had asked it for four photos and taped them together. If you want a single one, you have to say so:
+
+```sql
+BEGIN DEFERRED;
+-- the four queries, on the same connection
+COMMIT;
+```
+
+The photo is taken on the first read. The other three look at that same photo, even if people outside are still running. And nobody has to hold still: whoever is writing goes on writing.
+
+The part about the same connection sounds like a detail. Mine opened one each, so I had four photographers.
+
+## The people who appear twice
+
+This bug doesn't show itself. It throws no exception and leaves nothing in the logs. To find it by accident, someone would have to reload the page in exactly the right millisecond and then sit down and add things up. People who add up the numbers on a dashboard usually have other problems by then.
+
+Two numbers side by side on a screen say something nobody wrote: that they were in the same photo. Sometimes one comes from the database, another from a cache and the third from a service that answered when it could.
+
+Next time a dashboard tells you something odd, look for whoever is smiling at both ends.

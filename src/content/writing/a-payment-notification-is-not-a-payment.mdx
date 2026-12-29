@@ -1,0 +1,47 @@
+---
+title: "A payment notification is not a payment"
+date: "2027-01-12"
+summary: "Two customers, two alerts for ten soles, and one question: did mine come through?"
+themes: [payments, python, reliability, ai]
+kind: note
+---
+
+Six in the evening at a corner shop in Lima. The phone buzzes: S/ 10.00. It buzzes again: S/ 10.00. At the counter there's a girl with a soda and a boy with a bag of bread.
+
+“Did mine come through?” he asks.
+
+The owner looks at her phone. The screen is cracked right where the name goes, and it says the same thing twice. She gives the only honest answer there is: “One did.”
+
+I wanted to write a program that could answer as well as she does. It took me a good deal longer.
+
+## Three pieces of paper
+
+There are three things in that shop that look like one. The alert says a phone displayed some text. The bank statement says money moved in an account. The bread on the counter says somebody owes ten soles.
+
+When everything goes well they turn up together, and you end up calling the first one that buzzes a “payment”. Until the phone loses signal and repeats the alert. Or someone holds up a screenshot of yesterday's payment, and the bread is already gone.
+
+I built an engine in Python that refuses to mix the three. To it, an alert proves that an alert arrived. If you want it to say there is money, bring it the statement, which comes in through a different door.
+
+## The same bell, a hundred times
+
+First I wanted to be sure that insisting wouldn't impress it. I sent it the same alert a hundred times at once. It kept one, and told the other ninety-nine that it already had it.
+
+Then I sent the same alert with a different amount. There it doesn't keep the last one or the first one. It marks a conflict and leaves it in plain sight for someone to look at.
+
+## Ten and ten
+
+That leaves the boy with the bread. Two alerts for ten soles, two movements of ten soles, same day, no reference. Which is which?
+
+The temptation is to pair them in the order they arrived. The screen turns green, the total adds up and everyone goes home. It almost always works out. The trouble is that the program makes the same face when it knows and when it's guessing.
+
+Mine has a separate answer for this case: the twenty soles are there, but there's no saying whose ten is whose. It isn't a friendly answer. Nobody opens a payments system to be told “it depends”.
+
+It doesn't use an AI model to break the tie, either. A model would give you a well-written answer, with reasons and everything. But what's missing here is a name, and it stayed under the cracked part of the screen.
+
+## What she does
+
+Meanwhile, the owner has already sorted it out. She looked up and asked, “Who had the bread?”
+
+It took her three seconds and she never touched the phone. The missing piece of data was standing in front of her.
+
+My engine can't do that, because it doesn't have a counter. The best it can do is leave the question on the table until someone who does comes along.

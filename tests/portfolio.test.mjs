@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { drowsy, isOut, late, soon, written } from "../src/lib/due.mjs";
 
 const root = new URL("../", import.meta.url);
 const artifact = (path) => readFileSync(new URL(`dist/${path}`, root), "utf8");
+const ARTICLES = written(new URL("src/content/writing/", root));
+const OUT = ARTICLES.filter((a) => isOut(a.date)).length;
 const ORIGIN = "https://www.roddcode.com";
 const ROUTES = ["/", "/work", "/work/soffia", "/work/ndc", "/work/meteor"];
 const english = (route) => (route === "/" ? "/en" : `/en${route}`);
@@ -136,7 +139,7 @@ test("every article is reachable locally from both archives, cases and the feed"
     const links = new Set(
       hrefs(archive).filter((h) => h.startsWith(prefix + "/writing/")),
     );
-    assert.equal(links.size, 14);
+    assert.equal(links.size, OUT);
     for (const path of [
       ...links,
       ...ROUTES.map((r) => (prefix && r === "/" ? prefix : prefix + r)),
@@ -164,7 +167,7 @@ test("every article is reachable locally from both archives, cases and the feed"
         assert.ok(html.includes('id="gate-state"'), path);
     }
   }
-  assert.equal(feed.match(/<item>/g)?.length, 14);
+  assert.equal(feed.match(/<item>/g)?.length, OUT);
 });
 
 test("the fare demo separates the airline fare from the web fee", () => {
@@ -267,7 +270,7 @@ test("every article has its drawing, its kind and a full Spanish edition", () =>
   const slugs = [
     ...feed.matchAll(/<link>[^<]*\/writing\/([^<]+)<\/link>/g),
   ].map((m) => m[1]);
-  assert.equal(slugs.length, 14);
+  assert.equal(slugs.length, OUT);
   for (const slug of slugs) {
     assert.ok(glyphs.includes(`"${slug}":`), slug);
     const html = artifact(`writing/${slug}.html`);
@@ -311,7 +314,7 @@ test("every article and case has a plain Markdown copy without leftovers", () =>
       (m) => m[1],
     ),
   ].flatMap((r) => [r, english(r)]);
-  assert.equal(paths.length, 34);
+  assert.equal(paths.length, 2 * (OUT + 3));
   for (const path of paths) {
     const html = artifact(file(path)),
       text = artifact(`${path.slice(1)}.md`);
@@ -333,7 +336,7 @@ test("llms.txt and robots.txt only point to files that exist", () => {
   const links = [...artifact("llms.txt").matchAll(/\]\(([^)]+)\)/g)].map(
     (m) => m[1],
   );
-  assert.equal(links.length, 17);
+  assert.equal(links.length, OUT + 3);
   for (const link of links)
     assert.ok(
       existsSync(new URL(`dist${link.replace(ORIGIN, "")}`, root)),
@@ -400,7 +403,7 @@ test("every page shows its own picture when it is shared", () => {
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
     assert.ok(png.length < 350_000, `${path}: ${png.length} bytes`);
   }
-  assert.equal(seen.size, 44);
+  assert.equal(seen.size, 2 * (OUT + 8));
   assert.equal(existsSync(new URL("dist/social/index.html", root)), false);
 });
 
@@ -414,7 +417,7 @@ test("reading next goes through every article before repeating one", () => {
         /<a class="onward" href="([^"]+)"/,
       )?.[1];
     }
-    assert.equal(seen.length, 14, prefix);
+    assert.equal(seen.length, OUT, prefix);
     assert.equal(path, seen[0], prefix);
   }
 });
@@ -428,7 +431,7 @@ test("both feeds carry whole articles in the language they link to", () => {
     assert.ok(xml.includes(`<language>${lang}</language>`), name);
     assert.ok(xml.includes(`href="${ORIGIN}/${name}" rel="self"`), name);
     assert.ok(xml.includes(words), name);
-    assert.equal(xml.match(/<content:encoded>/g)?.length, 14, name);
+    assert.equal(xml.match(/<content:encoded>/g)?.length, OUT, name);
     for (const [, link] of xml.matchAll(/<item>.*?<link>([^<]+)</gs)) {
       assert.ok(link.startsWith(`${ORIGIN}${prefix}/writing/`), link);
       assert.ok(
@@ -517,4 +520,52 @@ test("both resumes agree with the site on the METEOR figures", () => {
   assert.match(cv, /complex report generation from 30 to 5 minutes/);
   assert.match(artifact("work/meteor.html"), /generar un reporte complejo/);
   assert.match(artifact("en/work/meteor.html"), /build a complex report/);
+});
+
+test("a scheduled article waits for its date at 10:00 in Lima", async () => {
+  assert.equal(isOut("2027-01-12", new Date("2027-01-12T14:59:59Z")), false);
+  assert.equal(isOut("2027-01-12", new Date("2027-01-12T15:00:00Z")), true);
+  const three = [
+    { slug: "old", date: "2026-12-01" },
+    { slug: "due", date: "2027-01-12" },
+    { slug: "later", date: "2027-02-01" },
+  ];
+  const now = new Date("2027-01-12T15:33:00Z");
+  const seen = async (slug) => slug === "old";
+  assert.deepEqual(await late(three, seen, now), ["due"]);
+  assert.deepEqual(await late(three, async () => true, now), []);
+  assert.equal(soon(three, new Date("2027-01-12T14:30:00Z")), 30 * 60000);
+  assert.equal(soon(three, new Date("2027-01-12T13:30:00Z")), 0);
+  assert.equal(soon(three, now), 0);
+  // GitHub stops the schedule after 60 quiet days; a waiting article prevents it.
+  assert.equal(drowsy(three, "2026-12-01T00:00:00Z", now), true);
+  assert.equal(drowsy(three, "2027-01-02T00:00:00Z", now), false);
+  assert.equal(drowsy(three.slice(0, 2), "2026-10-01T00:00:00Z", now), false);
+});
+
+test("a scheduled article is complete before its day and nothing names it", () => {
+  const glyphs = readFileSync(new URL("src/scripts/glyph.js", root), "utf8");
+  const path = readFileSync(new URL("src/lib/writing.ts", root), "utf8");
+  for (const { slug, date } of ARTICLES) {
+    assert.ok(date, `${slug} has no date`);
+    assert.ok(path.includes(`"${slug}"`), `${slug} has no place in PATH`);
+    assert.ok(glyphs.includes(`"${slug}":`), `${slug} has no drawing`);
+    for (const file of [
+      `src/content/escritos/${slug}.mdx`,
+      `public/social/writing/${slug}.png`,
+      `public/social/en/writing/${slug}.png`,
+    ])
+      assert.ok(existsSync(new URL(file, root)), file);
+    if (isOut(date)) continue;
+    assert.ok(!existsSync(new URL(`dist/writing/${slug}.html`, root)), slug);
+    for (const page of [
+      "index.html",
+      "writing.html",
+      "feed.xml",
+      "feed-es.xml",
+      "sitemap-0.xml",
+      "llms.txt",
+    ])
+      assert.ok(!artifact(page).includes(slug), `${page} names ${slug}`);
+  }
 });
