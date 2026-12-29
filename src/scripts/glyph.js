@@ -406,7 +406,160 @@ function doubles({ cols, rows }, p) {
   };
 }
 
+/** A form goes to the window and comes back for the box nobody filled in. */
+function returned({ cols, rows }, p, t) {
+  const glass = Math.round(cols * 0.72),
+    w = Math.round(rows * 0.56),
+    h = Math.round(rows * 0.74),
+    // There and back: it touches the glass halfway.
+    go = 1 - Math.abs(soft(p) * 2 - 1),
+    left = Math.round(mix(cols * 0.16, glass - w - 2, go)),
+    top = Math.round((rows - h) / 2),
+    line = h / 5,
+    seen = clamp(p * 2.4 - 1.2);
+  return (x, y) => {
+    if (Math.abs(x - glass) < 1)
+      return y > top + h - 4 && y < top + h ? 0 : 2.6 + go * 1.6;
+    const u = x - left,
+      v = y - top;
+    if (u < 0 || v < 0 || u >= w || v >= h) return 0;
+    if (!u || !v || u === w - 1 || v === h - 1) return 3.4;
+    const row = Math.floor(v / line),
+      inside = v - row * line;
+    if (row === 3 && u > w * 0.16 && u < w * 0.84) {
+      const rim = u < w * 0.16 + 1.5 || u > w * 0.84 - 1.5;
+      if (inside < 1 || inside > line - 1.6 || rim)
+        return 1.6 + seen * (3.2 + 0.4 * Math.sin(t * 3));
+      return 0;
+    }
+    const long = [0.7, 0.5, 0.78, 0, 0.4][row] * w;
+    return Math.abs(inside - line / 2) < 0.8 && u > w * 0.16 && u < long + 2
+      ? 2.4 - seen
+      : 0.4;
+  };
+}
+
+/** Two notices, two movements, and no way to tell which is whose. */
+function pairs({ cols, rows }, p, t) {
+  const r = rows * 0.15,
+    from = cols * 0.2,
+    to = cols * 0.8,
+    up = rows * 0.27,
+    down = rows * 0.73,
+    // It leans to one answer and then to the other, and never settles.
+    lean = 0.5 + 0.5 * Math.sin(t * 1.5);
+  const thread = (x, y, a, b) => {
+    const k = (x - from) / (to - from);
+    if (k < 0.16 || k > 0.84) return 0;
+    return Math.exp(-(((y - mix(a, b, soft(k))) / 0.8) ** 2));
+  };
+  return (x, y) => {
+    let v = 0;
+    for (const cx of [from, to])
+      for (const cy of [up, down]) {
+        const d = Math.hypot(x - cx, y - cy);
+        v = Math.max(
+          v,
+          Math.exp(-(((d - r) / 1.1) ** 2)) * 4.2,
+          d < r ? 1.5 + p : 0,
+        );
+      }
+    const straight = Math.max(thread(x, y, up, up), thread(x, y, down, down)),
+      crossed = Math.max(thread(x, y, up, down), thread(x, y, down, up));
+    return Math.max(
+      v,
+      straight * p * (0.9 + 3 * lean),
+      crossed * p * (0.9 + 3 * (1 - lean)),
+    );
+  };
+}
+
+/** A panorama of five. The first one runs behind and is also the last. */
+function panorama({ cols, rows }, p, t) {
+  const gap = cols * 0.19,
+    first = cols / 2 - gap * 2,
+    size = Math.min(gap * 0.3, rows * 0.13),
+    ground = rows * 0.8,
+    run = soft(p),
+    hop = Math.abs(Math.sin(run * 14)) * rows * 0.05 * (run < 1 ? 1 : 0);
+  const person = (x, y, cx, base) => {
+    const d = Math.hypot(x - cx, y - (base - size * 3.1));
+    if (d < size) return 1;
+    const u = Math.abs(x - cx) / (size * 1.45),
+      v = (base - y) / (size * 1.9);
+    return v > 0 && v < 1 && u < 1 && v < 1 - u ** 4 * 0.7 ? 1 : 0;
+  };
+  return (x, y) => {
+    // The camera has already passed over what is lit.
+    const seen = clamp((run * 1.25 * cols - x) / 6 + 1);
+    for (let i = 0; i < 4; i++)
+      if (person(x, y, first + gap * i, ground))
+        return i ? 1.5 + seen * 0.7 : 4.6;
+    if (
+      person(
+        x,
+        y,
+        first + gap * 4 * run,
+        ground - hop - rows * 0.02 * (1 - run),
+      )
+    )
+      return run > 0.02 ? 3.2 + run * 1.4 + 0.2 * Math.sin(t * 2) : 0;
+    const frame =
+      Math.abs(y - rows * 0.08) < 0.6 || Math.abs(y - rows * 0.92) < 0.6;
+    return frame && x > cols * 0.04 && x < cols * 0.96 ? 1 + seen : 0;
+  };
+}
+
+/** The window of the hut: one branch of a chestnut tree and two blossoms. */
+function chestnut({ cols, rows }, p, t) {
+  const h = rows * 0.86,
+    w = h * 1.02,
+    left = Math.round((cols - w) / 2),
+    top = Math.round((rows - h) / 2),
+    sway = Math.sin(t * 0.8) * 0.012;
+  // The branch comes in low from the right and rises, all in window units.
+  const bough = (u) =>
+      0.44 + 0.42 * Math.max(0, (u - 0.28) / 0.72) ** 1.25 + sway * (1 - u) * 4,
+    twig = (u) => bough(0.7) - (0.7 - u) * 2.3;
+  const flowers = [
+    [0.28, bough(0.28) - 0.03, clamp(p * 1.7)],
+    [0.58, twig(0.58) - 0.05, clamp(p * 1.7 - 0.7)],
+  ];
+  return (x, y) => {
+    const u = (x - left) / w,
+      v = (y - top) / h;
+    if (u < 0 || v < 0 || u > 1 || v > 1) return 0;
+    const px = 1 / h;
+    if (u < 1.6 * px || v < 1.6 * px || u > 1 - 1.6 * px || v > 1 - 1.6 * px)
+      return 2.6;
+    // Light gathers around each open blossom.
+    let light = 0;
+    for (const [fx, fy, open] of flowers) {
+      const dx = u - fx,
+        dy = v - fy,
+        d = Math.hypot(dx, dy),
+        petals =
+          0.05 +
+          soft(open) *
+            0.085 *
+            (1 + 0.28 * Math.cos(5 * Math.atan2(dy, dx) + 0.6));
+      if (d < petals) return d < 0.032 && open > 0.6 ? 2.4 : 2 + soft(open) * 3;
+      light += Math.exp(-((d / 0.17) ** 2)) * soft(open) * 1.5;
+    }
+    let wood = 0;
+    if (u > 0.28)
+      wood = Math.exp(-(((v - bough(u)) / (0.014 + u * 0.03)) ** 2)) * 3.4;
+    if (u > 0.57 && u < 0.7)
+      wood = Math.max(wood, Math.exp(-(((v - twig(u)) / 0.04) ** 2)) * 3);
+    return Math.max(wood, light);
+  };
+}
+
 const scenes = {
+  "compiling-is-not-evidence": returned,
+  "a-payment-notification-is-not-a-payment": pairs,
+  "four-queries-are-not-one-moment": panorama,
+  "the-question-was-backwards": chestnut,
   "who-writes-for-humanity": candles,
   "musashi-plants-rice": rice,
   "code-was-the-easy-part": room,

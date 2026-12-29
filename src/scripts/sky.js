@@ -1,4 +1,5 @@
 import { BAYER, HOLE, isLight, live } from "./dither.js";
+import { onHour, seconds } from "./hour.js";
 
 // Stylized accretion disk (NASA Goddard 13326 as artistic reference, not a
 // physical simulation) and a dithered Earth with an orbiting Moon. Both
@@ -54,6 +55,7 @@ function pack(hexColor) {
   return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
 }
 const DARK_PACKED = DARK_COLORS.map(pack);
+const CITY = pack("#ffd36b");
 const EARTH_PACKED = {};
 for (const key in EARTH_PALETTES)
   EARTH_PACKED[key] = EARTH_PALETTES[key].map(pack);
@@ -832,7 +834,32 @@ function buildScene(W, H, scale, unit, cols, rows, lightMode, orbitIndex) {
     : buildDarkScene(W, H, scale, unit, cols, rows, bayer, bg, orbitIndex);
 }
 
+// Once in each half of the day, the Moon covers the light. See hour.js.
+let eclipse = null;
+onHour(
+  async () => {
+    const { at, eclipse: open } = await import("./eclipse.js");
+    if (seconds() < 0) return;
+    eclipse = { at, draw: open(EARTH_PACKED.moon, canvas) };
+    field.classList.add("covered");
+    requestRender();
+  },
+  () => {
+    eclipse = null;
+    field.classList.remove("covered");
+    requestRender();
+  },
+);
+// Paused, or with reduced motion, the whole minute is one still picture.
+const moment = () => {
+  if (!eclipse) return null;
+  const s = seconds();
+  return eclipse.at(paused || reduceMotion ? 30 : s < 0 ? 60 : s);
+};
+
 function renderDark(scene, t) {
+  const now = moment(),
+    sun = now ? now.sun : 1;
   const { count, cell, base, thr, dw, aw, angD, bandD, angA, bandA } = scene;
   for (let b = 0; b < BANDS; b++) {
     scene.diskShift[b] = scene.diskSpeed[b] * t;
@@ -850,10 +877,17 @@ function renderDark(scene, t) {
     const vD = lane[(bD << 10) + ((angD[k] + shiftD[bD]) & 1023)];
     const vA = lane[(bA << 10) + ((angA[k] + shiftA[bA]) & 1023)];
     const inten =
-      base[k] * (1 + 0.84 * (vD - 0.5) * dw[k] + 0.72 * (vA - 0.5) * aw[k]);
+      sun *
+      base[k] *
+      (1 + 0.84 * (vD - 0.5) * dw[k] + 0.72 * (vA - 0.5) * aw[k]);
     let lvl = (inten + thr[k]) | 0;
     if (lvl > 5) lvl = 5;
     if (lvl > 0) pix[cell[k]] = DARK_PACKED[lvl];
+  }
+  if (now) {
+    const { W, H } = scene;
+    const rad = Math.min(H * 0.225, W * 0.103);
+    eclipse.draw(scene, t, now, W * side(), middle(H, 0.51), rad);
   }
   scene.smallCtx.putImageData(scene.imageData, 0, 0);
   ctx.clearRect(0, 0, scene.W, scene.H);
@@ -869,12 +903,15 @@ function renderDark(scene, t) {
 }
 
 function renderLight(scene, t) {
-  const { W, H, cols, rows, unit, bayer, cx, cy, R, moon, Lx, Ly, Lz } = scene;
+  const { W, H, cols, rows, unit, bayer, cx, cy } = scene;
   const { TW, land, cloud } = scene.tex;
   const spinMod = (((t * (TW / 42)) % TW) + TW) % TW;
   const cloudMod = (((t * (TW / 28) + 97) % TW) + TW) % TW;
+  const now = moment(),
+    sun = now ? now.sun : 1;
   scene.pix.fill(0);
-  const gCount = scene.gCell.length;
+  // Fully covered, there is no Earth to draw.
+  const gCount = now?.covered ? 0 : scene.gCell.length;
   for (let k = 0; k < gCount; k++) {
     const cell = scene.gCell[k],
       row = scene.gLat[k];
@@ -894,7 +931,7 @@ function renderLight(scene, t) {
       cc1 = (cc0 + 1) & (TW - 1);
     const cv =
       (cloud[row * TW + cc0] * (1 - cf) + cloud[row * TW + cc1] * cf) / 255;
-    const day = scene.gDiff[k],
+    const day = scene.gDiff[k] * sun,
       rim = scene.gRim[k];
     const cloudOn = cv > 0.47 + (th - 0.5) * 0.26;
     const landOn = lv > 0.5 + (th - 0.5) * 0.16;
@@ -918,8 +955,16 @@ function renderLight(scene, t) {
     let idx = (s * 4 + th) | 0;
     if (idx > 4) idx = 4;
     scene.pix[cell] = EARTH_PACKED[mat][idx];
+    // Without the Sun, the cities are left.
+    if (
+      mat === "land" &&
+      sun < 0.7 &&
+      scene.gDiff[k] > 0.2 &&
+      Math.imul(row * TW + c0, 2654435761) >>> 0 < 3e8 * (0.7 - sun)
+    )
+      scene.pix[cell] = CITY;
   }
-  const hCount = scene.hCell.length;
+  const hCount = now?.covered ? 0 : scene.hCell.length;
   for (let k = 0; k < hCount; k++) {
     const cell = scene.hCell[k],
       th = (bayer[cell] + 0.5) / 16,
@@ -929,6 +974,17 @@ function renderLight(scene, t) {
       scene.pix[cell] = EARTH_PACKED.halo[ci];
     }
   }
+  if (now) eclipse.draw(scene, t, now, cx, cy);
+  else drawMoon(scene, t);
+  scene.smallCtx.putImageData(scene.imageData, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(scene.bg, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(scene.small, 0, 0, cols * unit, rows * unit);
+}
+
+function drawMoon(scene, t) {
+  const { cols, rows, unit, bayer, cx, cy, R, moon, Lx, Ly, Lz } = scene;
   const a = t * (TAU / moon.period) + moon.phase;
   const rx = R * moon.radius;
   const ct = Math.cos(moon.tilt),
@@ -972,11 +1028,6 @@ function renderLight(scene, t) {
       scene.pix[cell] = EARTH_PACKED.moon[idx];
     }
   }
-  scene.smallCtx.putImageData(scene.imageData, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  ctx.drawImage(scene.bg, 0, 0);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(scene.small, 0, 0, cols * unit, rows * unit);
 }
 
 const sceneCache = new Map();
@@ -1042,7 +1093,7 @@ function tick(now) {
   if (!lastNow) lastNow = now;
   // The disk turns slowly and a phone's cells are coarse: 30 pictures a second
   // look the same there and cost half. The wide Earth keeps 60 for its Moon.
-  else if (now - lastNow < (light && innerWidth > 900 ? 12 : 28)) {
+  else if (now - lastNow < (light && !eclipse && innerWidth > 900 ? 12 : 28)) {
     rafId = requestAnimationFrame(tick);
     return;
   }

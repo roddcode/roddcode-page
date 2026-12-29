@@ -12,7 +12,7 @@ import Colophon from "./Colophon.astro";
 import PixelIcon from "./PixelIcon.astro";
 import Glyph from "./work/Glyph.astro";
 import { render } from "astro:content";
-import { articles, KINDS, PATH } from "../lib/writing";
+import { articles, following, KINDS } from "../lib/writing";
 import { localizedPath, type Locale } from "../lib/i18n";
 import "../styles/case.css";
 import "../styles/reading.css";
@@ -27,9 +27,7 @@ const index = posts.findIndex((p) => p.entry.id === slug);
 const { entry, date, displayDate, kind, minutes } = posts[index];
 const { Content, headings } = await render(entry);
 const sections = headings.filter((h) => h.depth === 2);
-const next = posts.find(
-  (p) => p.entry.id === PATH[(PATH.indexOf(slug) + 1) % PATH.length],
-)!;
+const next = following(slug, posts);
 const archive = localizedPath(locale, "/writing");
 const components = {
   BookingGate,

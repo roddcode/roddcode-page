@@ -12,6 +12,7 @@ import {
   running,
   still,
 } from "./dither.js";
+import { onHour } from "./hour.js";
 
 /* The appointment: two requests fall toward one slot. */
 const stage = $(".stage"),
@@ -20,9 +21,12 @@ const stage = $(".stage"),
   play = $("#play"),
   slot = $(".slot small"),
   feed = $("#feed");
-const s = { l: 0, r: 0, shut: 0, fling: 0, again: 0 };
+const s = { l: 0, r: 0, y: 0, shut: 0, fling: 0, again: 0 };
 let winner = "l";
-const names = { l: "Lucía", r: "Marco" };
+const names = { l: "Lucía", r: "Marco", y: live.you.who };
+// Once in each half of the day the reader is the third patient, and wins.
+const yours = () => winner === "y";
+const guest = [$(".chat.y"), $(".people .you")];
 const other = () => (winner === "l" ? "r" : "l");
 const log = (text, kind, when = live.now) => {
   const li = document.createElement("li");
@@ -43,8 +47,9 @@ const tag = (side, text, ok) => {
 function clear() {
   feed.replaceChildren();
   for (const [text, kind, when] of live.feed) log(text, kind, when);
-  $("#bookings").textContent = "2";
-  slot.textContent = live.free;
+  $("#bookings").textContent = yours() ? "3" : "2";
+  slot.textContent = yours() ? live.you.saved : live.free;
+  if (yours()) log(fill(live.created, { who: names.y }), "ok");
   for (const side of ["l", "r"]) tag(side, live.typing);
 }
 clear();
@@ -96,7 +101,7 @@ function measure() {
   };
 }
 function path(side, t, fling = 0) {
-  const from = side === "l" ? -Math.PI / 2 - 0.5 : Math.PI / 2 - 0.5;
+  const from = { l: -Math.PI / 2, r: Math.PI / 2, y: 0.1 }[side] - 0.5;
   const wins = side === winner;
   const e = t * t;
   let r = mix(geo.far, wins ? 1 : 1.32, e),
@@ -133,9 +138,10 @@ function paint(now = 0) {
       blobs.push([x, y, power * (1 - i / 16), 2.1 - i * 0.07]);
     }
   };
-  const late = other();
   if (s[winner] > 0 && s.shut < 0.12) trail(winner, s[winner], 1.5);
-  if (s[late] > 0 && s.fling < 1) trail(late, s[late], 1.4);
+  for (const late of ["l", "r"])
+    if (late !== winner && s[late] > 0 && s.fling < 1)
+      trail(late, s[late], 1.4);
   if (s.again > 0 && s.again < 1) trail(winner, s.again, 1.1);
   const echo = s.again > 0.96 ? 1 : 0;
   for (let y = 0, k = 0; y < rows; y++)
@@ -213,12 +219,19 @@ function highlight(current) {
   });
 }
 let playback;
+const show = (reply) =>
+  gsap.fromTo(
+    reply,
+    { autoAlpha: 0, y: 10 },
+    { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" },
+  );
 function run() {
   if (playback && playback.progress() < 1) {
     playback.progress(1);
     paint();
     return;
   }
+  if (yours()) return bounce();
   const w = winner,
     o = other(),
     yes = $(".re", chats[w]),
@@ -295,6 +308,116 @@ function run() {
     paint();
   }
 }
+/* The hour is the reader's: both messages arrive and neither gets in. */
+function bounce() {
+  const replies = ["l", "r"].map((side) => $(".re", chats[side]));
+  clear();
+  Object.assign(s, { l: 0, r: 0, y: 1, shut: 1, fling: 0, again: 0 });
+  gsap.set(replies, { autoAlpha: 0 });
+  for (const reply of replies) {
+    reply.textContent = live.no;
+    reply.classList.remove("yes");
+  }
+  const send = play.textContent;
+  play.textContent =
+    document.documentElement.lang === "es" ? "Ver resultado" : "Show result";
+  highlight(0);
+  const offer = (side) => () => {
+    tag(side, live.choosing);
+    log(fill(live.offered, { who: names[side] }), "");
+  };
+  playback = gsap
+    .timeline({
+      defaults: { ease: "none" },
+      onComplete() {
+        highlight(2);
+        play.textContent = send;
+      },
+    })
+    .call(say, [live.you.told[0]], 0)
+    .to(s, { l: 1, duration: 1.5 }, 0)
+    .to(s, { r: 1, duration: 1.5 }, 0.05)
+    .to(s, { fling: 1, duration: 1.1 }, 1.55)
+    .call(
+      () => {
+        say(live.you.told[1]);
+        highlight(1);
+      },
+      [],
+      1.6,
+    )
+    .add(show(replies[0]), 2)
+    .call(offer("l"), [], 2)
+    .add(show(replies[1]), 2.5)
+    .call(offer("r"), [], 2.5)
+    .call(say, [live.you.told[2]], 5)
+    .to(s, { again: 1, duration: 1.1 }, 5)
+    .call(
+      () => {
+        say(live.told[3]);
+        log(fill(live.repeated, { who: names.y }), "");
+      },
+      [],
+      6.1,
+    )
+    .to({}, { duration: 0.6 });
+  if (still) {
+    playback.progress(1);
+    paint();
+  }
+}
+
+/* Whoever is here at 10:30 already has it. Their message falls into the slot
+   the first time they look, and the two patients come later. */
+const start = [told.textContent, play.textContent];
+const fresh = (who, [text, button]) => {
+  winner = who;
+  clear();
+  gsap.set($$(".re"), { autoAlpha: 0 });
+  Object.assign(s, { l: 0, r: 0, y: 0, shut: 0, fling: 0, again: 0 });
+  steps.forEach((step) => step.removeAttribute("aria-current"));
+  for (const el of guest) el.hidden = !yours();
+  say(text);
+  play.textContent = button;
+  paint(performance.now());
+};
+let open = false,
+  seen;
+onHour(
+  () => {
+    open = true;
+    seen = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        await playback?.then();
+        if (!open) return;
+        fresh("y", [live.you.start, start[1]]);
+        if (still) {
+          Object.assign(s, { y: 1, shut: 1 });
+          return paint();
+        }
+        playback = gsap
+          .timeline({ defaults: { ease: "none" } })
+          .from(guest[0], { autoAlpha: 0, y: 10, duration: 0.35 }, 0)
+          .to(s, { y: 1, duration: 1.5 }, 0.2)
+          .to(s, { shut: 1, duration: 0.7, ease: "power2.out" }, 1.65);
+      },
+      { threshold: 0.5 },
+    );
+    seen.observe(stage);
+  },
+  async () => {
+    open = false;
+    seen.disconnect();
+    // Nobody loses a result they are still reading.
+    if (playback?.progress() < 1) {
+      await playback.then();
+      await new Promise((done) => setTimeout(done, 4000));
+    }
+    if (yours() && !open) fresh("l", start);
+  },
+);
 play.onclick = run;
 play.disabled = false;
 for (const bot of $$(".bot")) bot.disabled = false;

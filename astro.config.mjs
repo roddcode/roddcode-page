@@ -28,7 +28,7 @@ export default defineConfig({
   },
   integrations: [
     {
-      // The design system and the share pictures exist only while developing.
+      // The design system, the drafts and the share pictures exist only while developing.
       name: "system",
       hooks: {
         "astro:config:setup": ({ command, injectRoute }) => {
@@ -36,6 +36,10 @@ export default defineConfig({
           injectRoute({
             pattern: "/system",
             entrypoint: "./src/system/System.astro",
+          });
+          injectRoute({
+            pattern: "/drafts/[...slug]",
+            entrypoint: "./src/system/Drafts.astro",
           });
           injectRoute({
             pattern: "/social/[...page]",

@@ -1,9 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { readdirSync } from "node:fs";
+import { isOut, written } from "../../src/lib/due.mjs";
 
 // What DESIGN.md promises, measured on the built pages.
-const slugs = readdirSync("src/content/writing").map((f) => f.slice(0, -4));
+const slugs = written(new URL("../../src/content/writing/", import.meta.url))
+  .filter((a) => isOut(a.date))
+  .map((a) => a.slug);
 const PAGES = [
   "/",
   "/work",
@@ -564,4 +566,120 @@ test("the tab shows the same sky as the page", async ({ page }) => {
   await page.goto("/writing");
   await expect(icon).toHaveAttribute("href", "/icon-day.svg");
   await expect(bar).toHaveAttribute("content", "#f4f8fb");
+});
+
+test.describe("10:30 in Lima", () => {
+  // 15:30 and 03:30 in UTC, every day of the year.
+  const arrive = async (page, when, path = "/", options) => {
+    await page.clock.install({ time: new Date(when) });
+    await visit(page, path, options);
+  };
+  const asked = (page) => {
+    const files = [];
+    page.on("request", (r) => /eclipse/.test(r.url()) && files.push(r.url()));
+    return files;
+  };
+  const shown = (page) =>
+    page.locator(".starfield canvas").evaluate((c) => {
+      const { data } = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) sum += data[i] * data[i + 3];
+      return sum;
+    });
+
+  test("any other minute never asks for the eclipse", async ({ page }) => {
+    const files = asked(page);
+    await arrive(page, "2026-06-10T15:31:00Z");
+    const hello = await page.locator(".hello").innerHTML();
+    await page.clock.runFor(4000);
+    expect(files).toEqual([]);
+    expect(await page.locator(".hello").innerHTML()).toBe(hello);
+    await expect(page.locator(".chat.y")).toBeHidden();
+  });
+
+  for (const [path, hour, when, says, text] of [
+    ["/", "10:30:0", "2026-06-10T15:29:50Z", "Ya volví.", "Son las 10:30"],
+    ["/en", "22:30:0", "2026-06-11T03:29:50Z", "I'm back.", "It's 10:30"],
+  ])
+    test(`the minute begins and ends by itself, ${path}`, async ({ page }) => {
+      const files = asked(page);
+      await arrive(page, when, path);
+      const hello = page.locator(".hello");
+      const before = await hello.innerHTML();
+      const cv = page.locator(".acts .solid").first();
+      const place = await cv.boundingBox();
+      await page.clock.runFor(12000);
+      await expect(hello).toContainText(hour);
+      await expect(hello).toContainText(text);
+      expect(files.length).toBe(1);
+      // The words change and nothing under them moves.
+      expect(await cv.boundingBox()).toEqual(place);
+
+      await page.locator(".stage").scrollIntoViewIfNeeded();
+      await expect(page.locator(".chat.y")).toBeVisible();
+      await expect(page.locator(".chat.y")).toContainText(says);
+
+      // Whatever is still moving finishes, and stays four seconds to be read.
+      await page.clock.runFor(60000);
+      await expect(page.locator(".chat.y")).toBeHidden({ timeout: 15000 });
+      expect(await hello.innerHTML()).toBe(before);
+      expect(await cv.evaluate((el) => el.isConnected)).toBe(true);
+    });
+
+  for (const mode of ["noche", "dia"])
+    test(`still, it is one picture for the whole minute, ${mode}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ reducedMotion: "reduce" });
+      const page = await context.newPage();
+      await arrive(page, "2026-06-10T15:29:20Z", "/", { mode });
+      await page.clock.runFor(500);
+      // Reading a canvas moves it from the graphics card to memory, which rounds
+      // differently, so the first picture read is never the one compared.
+      await shown(page);
+      await page.locator(".starfield").press("Enter");
+      await page.locator(".starfield").press("Enter");
+      await page.locator(".starfield").press("Enter");
+      const usual = await shown(page);
+      await page.clock.runFor(45000);
+      await expect(page.locator(".starfield")).toHaveClass(/covered/);
+      await page.clock.runFor(200);
+      const covered = await shown(page);
+      expect(covered).not.toBe(usual);
+      await page.clock.runFor(20000);
+      expect(await shown(page)).toBe(covered);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+      await page.clock.runFor(45000);
+      expect(await shown(page)).toBe(usual);
+      await context.close();
+    });
+
+  test("the reader keeps the hour and both patients are turned down", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await arrive(page, "2026-06-10T15:30:05Z", "/work/soffia");
+    await page.clock.runFor(3000);
+    await page.locator(".stage").scrollIntoViewIfNeeded();
+    await expect(page.locator(".slot small")).toHaveText("tuya");
+    await expect(page.locator("#bookings")).toHaveText("3");
+    await page.locator("#play").click();
+    for (const side of ["l", "r"])
+      await expect(page.locator(`.chat.${side} .re`)).toHaveText(
+        "Esa hora ya se ocupó. Tengo 11:00 y 11:30.",
+      );
+    await expect(page.locator("#bookings")).toHaveText("3");
+    await page.clock.runFor(60000);
+    await expect(page.locator(".slot small")).toHaveText("libre");
+    await expect(page.locator("#bookings")).toHaveText("2");
+    await page.locator("#play").click();
+    await expect(page.locator(".chat.l .re")).toHaveText(
+      "Listo, te espero a las 10:30.",
+    );
+    await context.close();
+  });
 });

@@ -1,0 +1,117 @@
+---
+// The drafts, dressed as articles. Only `astro dev` serves them. They live in
+// odd/writing/drafts, which never reaches the public repository.
+import type { MDXInstance } from "astro";
+import Note from "../components/Note.astro";
+import Rail from "../components/Rail.astro";
+import Site from "../layouts/Site.astro";
+import Glyph from "../components/work/Glyph.astro";
+import drawings from "../scripts/glyph.js?raw";
+import { KINDS } from "../lib/writing";
+import "../styles/case.css";
+import "../styles/reading.css";
+
+interface Draft {
+  title: string;
+  summary: string;
+  kind: keyof typeof KINDS;
+  status?: string;
+}
+
+export function getStaticPaths() {
+  const drafts = Object.values(
+    import.meta.glob<MDXInstance<Draft>>("/odd/writing/drafts/*.mdx", {
+      eager: true,
+    }),
+  ).map((draft) => ({
+    draft,
+    slug: draft.file.split(/[\\/]/).pop()!.replace(".mdx", ""),
+  }));
+  return [
+    { params: { slug: undefined }, props: { drafts } },
+    ...drafts.map(({ slug, draft }) => ({
+      params: { slug },
+      props: { draft, drafts },
+    })),
+  ];
+}
+interface Props {
+  draft?: MDXInstance<Draft>;
+  drafts: { draft: MDXInstance<Draft>; slug: string }[];
+}
+
+const { draft, drafts } = Astro.props;
+const sections = draft?.getHeadings().filter((h) => h.depth === 2) ?? [];
+const texts = import.meta.glob<string>("/odd/writing/drafts/*.mdx", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+const minutes = (slug: string) =>
+  Math.max(
+    1,
+    Math.round(
+      texts[`/odd/writing/drafts/${slug}.mdx`].trim().split(/\s+/).length / 220,
+    ),
+  );
+const drawn = (slug: string) => drawings.includes(`"${slug}":`);
+const current = Astro.params.slug;
+---
+
+<Site
+  locale="es"
+  title={draft?.frontmatter.title ?? "Borradores"}
+  description={draft?.frontmatter.summary ?? "Lo que todavía no se publica."}
+  routePath="/drafts"
+>
+  {
+    draft ? (
+      <main id="content" class="wrap reader">
+        <article>
+          <header class="opening">
+            <div>
+              <a class="go" href="/drafts">
+                Borradores
+              </a>
+              <h1>{draft.frontmatter.title}</h1>
+              <p>
+                {KINDS[draft.frontmatter.kind].es} · {draft.frontmatter.status}{" "}
+                · {minutes(current!)} min
+              </p>
+            </div>
+            {drawn(current!) && <Glyph of={current!} drive="play" />}
+          </header>
+          <div class="reading">
+            {sections.length > 2 && (
+              <Rail label="En esta página" sections={sections} />
+            )}
+            <div class="prose">
+              <draft.Content components={{ Note }} />
+            </div>
+          </div>
+        </article>
+      </main>
+    ) : (
+      <main id="content" class="wrap archive">
+        <h1>Borradores</h1>
+        <p>Lo que todavía no se publica. Esta página solo existe aquí.</p>
+        <section>
+          <div class="trail">
+            {drafts.map(({ draft: d, slug }) => (
+              <a data-row href={`/drafts/${slug}`}>
+                {drawn(slug) ? <Glyph of={slug} drive="hover" /> : <i />}
+                <span>
+                  <h3>{d.frontmatter.title}</h3>
+                  <span class="open">{d.frontmatter.summary}</span>
+                  <small>
+                    {d.frontmatter.status} · {minutes(slug)} min
+                  </small>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      </main>
+    )
+  }
+</Site>

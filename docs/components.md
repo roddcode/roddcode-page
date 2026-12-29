@@ -95,6 +95,7 @@ Two patients ask for the same hour and only one keeps it.
 
 - **Props:** `explain` lists the three decisions below it. `compact` leaves the chat alone, for the home page.
 - Starts with a button and announces each step. The clinic's panel is a copy of the product and keeps its own colors.
+- At 10:30 and 22:30 in Lima a third patient appears, the reader, who already has the hour. It goes back to two when the minute ends, after any result still being read.
 
 ### FareBar
 

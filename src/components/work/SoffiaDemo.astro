@@ -50,6 +50,10 @@ const patients = [
         <b>Lucía</b><span class="bubble">{demo.ask[0]}</span><span
           class="bubble re"></span>
       </div>
+      {/* Only at 10:30 in Lima: whoever is reading, who came first. */}
+      <div class="chat y" hidden>
+        <b>{live.you.name}</b><span class="bubble yes">{live.you.says}</span>
+      </div>
       <p class="slot px">10:30<small>{live.free}</small></p>
       <div class="chat r">
         <b>Marco</b><span class="bubble">{demo.ask[1]}</span><span
@@ -87,6 +91,11 @@ const patients = [
       </div>
       <div class="people">
         <h3>{demo.people}</h3>
+        <article class="you" hidden>
+          <span class="tag ok">{live.confirmed}</span>
+          <b>{live.you.name}</b>
+          <p>{live.you.says}</p>
+        </article>
         {
           patients.map((p) => (
             <article>

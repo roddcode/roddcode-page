@@ -178,14 +178,25 @@ Each page has its own picture: the title, its drawing at twice the usual pixel a
 
 ## Hidden details
 
-| Secret          | How it is found                                  | What it gives                                                                 |
-| --------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
-| Orbits          | Click the sky, or press Enter on it              | Three orbits of the Moon, or three tilts of the disk                          |
-| Five stars      | Look for the small stars down the page           | Cassiopeia as Lima sees it, and the sixteen numbers explained                 |
-| The appointment | Be on the home page at 10:30 or 22:30, Lima time | The only slot of the day, the same hour the two patients fight over in SoffIA |
-| The console     | Open the browser's developer tools               | The square of numbers and an email address                                    |
+| Secret          | How it is found                             | What it gives                                                               |
+| --------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| Orbits          | Click the sky, or press Enter on it         | Three orbits of the Moon, or three tilts of the disk                        |
+| Five stars      | Look for the small stars down the page      | Cassiopeia as Lima sees it, and the sixteen numbers explained               |
+| The appointment | Be on the site at 10:30 or 22:30, Lima time | An eclipse that lasts the minute, and the 10:30 that Lucía and Marco wanted |
+| The console     | Open the browser's developer tools          | The square of numbers and an email address                                  |
 
 A secret has to come from an idea the page already tells, cost nothing to whoever misses it, and never hold information someone needs. Turned down for failing that: key sequences, confetti, a cursor that leaves a trail, a hidden game and sounds.
+
+**The minute of 10:30.** Everything on the page that gives light is covered at once, by the clock and not by the visit, so whoever arrives at second 25 sees totality like everyone else.
+
+| Seconds  | First sky                                                                    | Last sky                                  |
+| -------- | ---------------------------------------------------------------------------- | ----------------------------------------- |
+| 0 to 12  | The Moon leaves its orbit, wanes and aligns. On the Earth the cities turn on | At 10:30 it crosses the Sun               |
+| 12       | One last bead of light on the edge                                           | The ground under it goes dark             |
+| 12 to 48 | Corona, and the stars that only show then                                    | At 22:30 the Moon turns to copper instead |
+| 48 to 60 | The bead comes back on the other side and the Moon returns to its orbit      | The light returns                         |
+
+By day a round night opens around the Moon, and the corona is pearl and cream. At night it takes the ink of the disk. In SoffIA the reader is the third patient: the hour is already theirs when they look, and both messages are turned down. The introduction gives its place to a clock with seconds and keeps its height, so nothing moves. With reduced motion, or paused, the minute is one still picture of totality. The drawing is a separate file that is only requested then. To rehearse it, run `pnpm dev` and open `/#10:30` in a new tab.
 
 A star still missing is four pixels around an empty center; a found one has rays as long as it is bright. Keep all of them out of the interface.
 

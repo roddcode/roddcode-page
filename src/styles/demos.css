@@ -48,6 +48,7 @@
   display: grid;
   gap: var(--s-2);
   width: min(78%, 290px);
+  max-width: calc(100% - 36px);
 }
 .chat.l {
   left: 18px;
@@ -56,6 +57,17 @@
 .chat.r {
   right: 18px;
   bottom: 122px;
+}
+.chat.y {
+  right: 18px;
+  top: 16px;
+  justify-items: end;
+}
+.chat[hidden] {
+  display: none;
+}
+.chat.y .bubble {
+  border-radius: var(--r-3) var(--r-1) var(--r-3) var(--r-3);
 }
 .chat b {
   font-weight: 600;
@@ -274,7 +286,8 @@
 .compact .chat.r {
   bottom: 104px;
 }
-.compact .chat {
+.compact .chat,
+.chat.y {
   width: auto;
 }
 .compact .slot {

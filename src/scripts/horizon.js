@@ -15,6 +15,7 @@ import {
   running,
   still,
 } from "./dither.js";
+import { onHour, seconds } from "./hour.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,7 +34,6 @@ const tell = () => {
   clock.textContent = t;
   mood.textContent = live.mood[h < 6 ? 0 : h < 19 ? 1 : 2];
   document.dispatchEvent(new Event("minute"));
-  if (h % 12 === 10 && m === 30) appointment();
 };
 
 /* The horizon: the sun stands where it is in Lima right now. By day the
@@ -48,6 +48,16 @@ const EARTH = {
   cloud: tones(["#ffffff", "#fffdf6", "#eef1ea", "#cfdcdb"]),
   sun: tones(["#fff3c9", "#ffd36b", "#f6ae3c"]),
   moon: tones(["#f1d6d6", "#cfa3ae", "#9a7487"]),
+  // The same minute, seen from down here: at 10:30 the Moon covers the Sun, and
+  // at 22:30 the Earth covers the Moon, which turns to copper.
+  dusk: tones(["#8ecad0", "#3d86a4", "#1f4c69"]),
+  copper: tones(["#e3946c", "#b2563f", "#6f2f33"]),
+  shadow: rgb("#12233a"),
+};
+let covering = false;
+const smooth = (a, b, v) => {
+  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
 };
 const hash = (x, y) => {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -118,6 +128,10 @@ function horizon(turning) {
       const left = Math.max(0, Math.min(1, (rim - s) / (rim * 0.62)));
       return left * left * (3 - 2 * left);
     };
+  const s = covering ? (still ? 30 : seconds()) : -1,
+    dark = s < 0 ? 0 : smooth(3, 12, s) - smooth(48, 57, s),
+    // Where the Moon is over the Sun, from its right side to its left.
+    pass = (1 - smooth(0, 12, s) - smooth(48, 60, s)) * size * 2.1;
   for (let y = 0, k = 0; y < rows; y++)
     for (let x = 0; x < cols; x++, k++) {
       const h = R - Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
@@ -149,27 +163,36 @@ function horizon(turning) {
               noise(lon * 3, lat * 2.6) * 0.28;
           const kind =
             c > 0.63 ? EARTH.cloud : g > 0.55 ? EARTH.soil : EARTH.sea;
-          const shade = (1 - near) * 2.1 + Math.exp(-h / 3) * -0.9 + 0.55;
+          const shade =
+            (1 - near) * 2.1 +
+            Math.exp(-h / 3) * -0.9 +
+            0.55 +
+            dark * 2.4 * near;
           px[k] = kind[Math.max(0, Math.min(3, Math.floor(shade + m)))];
         } else if (ds < size && up) {
           const lit = night
             ? (x - sx + (y - sy)) / size + 0.7
             : (ds / size) * 2 - 0.4;
-          px[k] = (night ? EARTH.moon : EARTH.sun)[
-            Math.max(0, Math.min(2, Math.floor(lit + m)))
-          ];
+          const red = dark * 2.6 - 0.8 - (0.5 * (x - sx)) / size > m;
+          px[k] =
+            s >= 0 && !night && Math.hypot(x - sx - pass, y - sy) < size * 1.02
+              ? EARTH.shadow
+              : (night ? (red ? EARTH.copper : EARTH.moon) : EARTH.sun)[
+                  Math.max(0, Math.min(2, Math.floor(lit + m)))
+                ];
         } else {
           const air = Math.exp(h / (vh * 0.085)) * 2.6 * thin(-h / vh),
             warm = night
               ? 0
               : 0.95 *
-                up *
-                Math.exp(-(ds - size) / (vh * 0.045)) *
-                thin(-h / vh);
+                  up *
+                  Math.exp(-(ds - size) / (vh * 0.045)) *
+                  thin(-h / vh) +
+                dark * up * Math.exp((size - ds) / 1.8);
           if (warm > m) px[k] = EARTH.sun[warm > 0.55 + m * 0.4 ? 1 : 0];
           else {
             const l = Math.min(3, Math.floor(air + m));
-            if (l) px[k] = EARTH.sky[l - 1];
+            if (l) px[k] = (dark * near > m ? EARTH.dusk : EARTH.sky)[l - 1];
           }
         }
         continue;
@@ -192,7 +215,12 @@ function horizon(turning) {
             noise(bend * 26 - run * 1.7 + 31, band * 4.6) * 0.38;
           const body =
             Math.min(1, Math.max(0, (a - 2.5) / 5)) * Math.exp(-s / 0.135);
-          v += body * (0.14 + 1.75 * threads ** 2.1) * beam * heat;
+          v +=
+            body *
+            (0.14 + 1.75 * threads ** 2.1) *
+            beam *
+            heat *
+            (1 - 0.86 * dark);
           v += 0.1 * Math.exp(-s / 0.24) * beam;
           v *= thin(s);
         }
@@ -219,8 +247,18 @@ running($("footer"), (now) => {
     return;
   drift += Math.min(0.2, (now - stamp) / 1000) * 0.055;
   stamp = now;
-  horizon(true);
+  horizon(!covering);
 });
+onHour(
+  () => {
+    covering = true;
+    horizon();
+  },
+  () => {
+    covering = false;
+    horizon();
+  },
+);
 if (!still)
   gsap.to(dawn, {
     rise: 1,
@@ -282,20 +320,6 @@ function comet(x0, y0, x1, y1, seconds = 1.5) {
     },
   });
 }
-let kept = false;
-function appointment() {
-  if (kept) return;
-  kept = true;
-  $(".hello").textContent = live.appointment;
-  comet(
-    innerWidth * 0.98,
-    innerHeight * 0.06,
-    innerWidth * 0.1,
-    innerHeight * 0.7,
-    2.6,
-  );
-}
-
 /* Cassiopeia as it rises over Lima: north is down, so the W stands on its head.
    Right ascension in degrees, declination, and how far each star's rays reach. */
 const CASSIOPEIA = [

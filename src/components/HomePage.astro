@@ -31,7 +31,8 @@ const { locale } = Astro.props;
 const t = getPages(locale);
 const writing = localizedPath(locale, "/writing");
 const all = await articles(locale);
-const posts = PICKS.map((id) => all.find((p) => p.entry.id === id)!);
+// A pick that is still scheduled leaves its place empty until its day.
+const posts = PICKS.flatMap((id) => all.filter((p) => p.entry.id === id));
 const demos: Record<string, typeof FareBar> = {
   soffia: SoffiaDemo,
   ndc: FareBar,
