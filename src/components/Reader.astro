@@ -8,6 +8,7 @@ import Note from "./Note.astro";
 import Outage from "./Outage.astro";
 import Rail from "./Rail.astro";
 import Sixteen from "./Sixteen.astro";
+import Colophon from "./Colophon.astro";
 import Glyph from "./work/Glyph.astro";
 import { render } from "astro:content";
 import { articles, KINDS, PATH } from "../lib/writing";
@@ -74,6 +75,7 @@ const components = {
         }
         <div class="prose"><Content components={components} /></div>
       </div>
+      <Colophon locale={locale} />
     </article>
     <a class="onward" href={`${archive}/${next.entry.id}`}>
       <Glyph of={next.entry.id} drive="hover" />

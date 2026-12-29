@@ -32,6 +32,36 @@
   text-wrap: pretty;
 }
 
+/* Who wrote this and how to reach them. */
+.colophon {
+  width: min(100%, var(--measure-read));
+  margin-top: var(--chapter);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+}
+.colophon-name {
+  font-weight: 600;
+  font-size: var(--body);
+  color: var(--fg);
+}
+.colophon-role {
+  font-size: var(--small);
+  color: var(--dim);
+  margin-top: var(--s-1);
+}
+.colophon-links {
+  display: flex;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+  font-size: var(--small);
+}
+.colophon-links a {
+  color: var(--accent);
+}
+.colophon-links span {
+  color: var(--dim);
+}
+
 /* One piece opens the page. */
 .lead,
 .onward {

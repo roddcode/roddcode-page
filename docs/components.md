@@ -223,6 +223,10 @@ Projects only: the cases first, laid out as on the home page, then one short lis
 
 - **Props:** `locale`, `slug`. The next article follows `PATH`, in `src/lib/writing.ts`.
 
+### Colophon
+
+- **Props:** `locale`. Editorial footer after every article: name, role, email, GitHub and RSS. No form, no popup.
+
 ### Legal
 
 - **Props:** `locale`, `page`, which is `privacy` or `security`. It may only promise what the code does.
