@@ -24,6 +24,6 @@ await wait(soon(articles));
 const last = execFileSync("git", ["log", "-1", "--format=%cI"], {
   encoding: "utf8",
 }).trim();
-const slugs = await late(articles, answers);
+const slugs = await late(articles, answers, new Date());
 if (slugs.length) console.log(`publish: ${slugs.join(" ")}`);
 else if (drowsy(articles, last)) console.log("chore: keep the schedule awake");

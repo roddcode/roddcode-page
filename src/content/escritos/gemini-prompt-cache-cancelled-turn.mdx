@@ -1,0 +1,63 @@
+---
+title: "Cancelar antes me costó toda la caché"
+summary: "Cortaba cada turno de Gemini apenas pedía una herramienta. Ahorraba milisegundos y pagaba el prompt entero, una y otra vez."
+---
+
+Hay una cafetería donde anotan tu pedido de siempre en un cuaderno. Lo anotan cuando pagas. Tú tienes prisa, así que apenas te sirven agarras el café y sales corriendo.
+
+A la mañana siguiente te preguntan si es tu primera vez.
+
+Mi puente entre Pi y Antigravity hacía eso con Gemini. En una tarea de cuatro turnos mandó 135 331 tokens de entrada sin caché. Con la misma tarea y esperando a que cerrara el primer turno, 40 309.
+
+## Por qué salía corriendo
+
+[pi-antigravity-native](https://github.com/roddcode/pi-antigravity-native) conecta el agente de código Pi con `agy`, el CLI oficial de Antigravity. El modelo vive en `agy`. Las herramientas las ejecuta Pi.
+
+Cuando Gemini pide leer un archivo, a `agy` ya no le queda nada útil que hacer en ese turno. Así que el puente mandaba `session/cancel` en cuanto la llamada estaba completa, corría la herramienta en Pi y volvía con el resultado. Era rápido y las respuestas eran correctas. Nada en la pantalla decía que algo iba mal.
+
+Lo decía un número al que hay que ir a buscar.
+
+## Un cero que se repite
+
+Un modelo no recuerda la conversación: se la mandas completa en cada turno. La caché de prompts existe para no procesar de nuevo el principio, que siempre es igual. Cada respuesta informa cuántos tokens leyó de ahí.
+
+Preparé un prompt de unos 35 000 tokens con una herramienta por turno y lo corrí de las dos maneras.
+
+| Turno | Cancelando el primero | Dejando que termine           |
+| ----- | --------------------- | ----------------------------- |
+| 2     | 0 en caché            | 33 239 en caché, 2 299 nuevos |
+| 3     | 0 en caché            | 33 489 en caché, 2 150 nuevos |
+
+El prefijo era idéntico. Lo único distinto era cómo se había despedido el primer turno.
+
+En `agy 1.6.4`, una sesión de Gemini empieza a usar la caché después de que alguno de sus turnos termina solo.<Note>Es lo que medí, no algo que Google documente. Con `agy 1.6.5` volví a comprobar los turnos 2 y 3 en Gentle Shell: 92 % y 93 % del prompt salió de la caché.</Note> Si el primero acaba en una llamada y lo cancelas, el segundo también acaba en una llamada y también lo cancelas. Un agente de código puede pasarse la tarde así, pidiendo herramientas, sin cerrar un solo turno.
+
+## Ciento cuarenta y cinco milisegundos
+
+El arreglo fue quedarse a pagar, y solo la primera vez.
+
+```typescript
+// Una vez que un turno terminó solo, los demás se cancelan como siempre.
+const settleMs = lease.turnCompleted ? 0 : config.settleMs;
+```
+
+En el primer turno, el puente ve la llamada completa y espera a que `agy` cierre. En la prueba tardó unos 145 milisegundos. Si el modelo sigue hablando, o si pasan dos segundos, cancela como antes. Mientras espera no corre ninguna herramienta, así que no hay riesgo de ejecutar algo a medias.
+
+Después repetí la tarea de cuatro turnos dentro de Gentle Shell: leer, leer, correr un comando y responder.
+
+|                   | Antes   | Después |
+| ----------------- | ------- | ------- |
+| Entrada sin caché | 135 331 | 40 309  |
+| Leído de la caché | 0       | 95 470  |
+
+Es un 70 % menos de entrada sin caché. Es una sola corrida, en Windows, con `gemini-4-neon`. No promete lo mismo en tu factura, porque eso depende de cómo te cobren. Con Claude, por el mismo camino, no cambió nada: ya usaba la caché antes de que yo tocara el código.
+
+## Dónde mirar en el tuyo
+
+Si construyes un agente, registra dos números por turno: los tokens de entrada nuevos y los leídos de la caché. La suma sola no sirve, porque sale igual en los dos casos.
+
+Un cero en el primer turno es normal. Si el segundo y el tercero siguen en cero, revisa primero si algo cambia al principio del prompt: una fecha, un identificador, el orden de las herramientas. Si el principio es idéntico byte a byte, mira cómo terminó el turno anterior. A mí me faltaba esa segunda pregunta.
+
+Las condiciones de cada medición están en el [registro de compatibilidad](https://github.com/roddcode/pi-antigravity-native/blob/main/docs/COMPATIBILITY.md).
+
+Lo que más me cuesta aceptar de este error es que era una optimización. Alguien la había pensado, funcionaba y hacía exactamente lo que decía. Ese alguien era yo, y cada turno nuevo volvía a presentarme en el mostrador.

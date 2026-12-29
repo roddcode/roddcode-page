@@ -35,8 +35,8 @@ jobs:
         env:
           REHEARSE: ${{ inputs.rehearse }}
         run: |
-          message=$(node scripts/due.mjs)
-          if [ "$REHEARSE" = true ]; then message="chore: rehearse publishing"; fi
+          if [ "$REHEARSE" = true ]; then message="chore: rehearse publishing"
+          else message=$(node scripts/due.mjs); fi
           echo "message=$message" >> "$GITHUB_OUTPUT"
       # A push to main is what makes Vercel build.
       - if: steps.due.outputs.message != ''
@@ -45,5 +45,7 @@ jobs:
         run: |
           git config user.name roddcode
           git config user.email 141528602+roddcode@users.noreply.github.com
+          # Someone may have pushed while this run waited for the hour.
+          git pull --quiet --ff-only
           git commit --allow-empty -m "$MESSAGE"
           git push

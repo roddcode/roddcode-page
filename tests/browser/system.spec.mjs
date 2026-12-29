@@ -620,7 +620,7 @@ test.describe("10:30 in Lima", () => {
       await expect(page.locator(".chat.y")).toContainText(says);
 
       // Whatever is still moving finishes, and stays four seconds to be read.
-      await page.clock.runFor(60000);
+      await page.clock.fastForward(60000);
       await expect(page.locator(".chat.y")).toBeHidden({ timeout: 15000 });
       expect(await hello.innerHTML()).toBe(before);
       expect(await cv.evaluate((el) => el.isConnected)).toBe(true);

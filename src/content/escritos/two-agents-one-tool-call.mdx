@@ -1,0 +1,57 @@
+---
+title: "Dos agentes y una sola herramienta"
+summary: "Conecté dos agentes de código y los dos querían ejecutar. Uno tuvo que aprender a jugar sin tocar las piezas."
+---
+
+Una partida de ajedrez a ciegas necesita dos personas de un lado del tablero. El maestro, de espaldas, dice «caballo a f3». Otro mueve el caballo y le cuenta qué contestó el rival.
+
+El maestro sabe jugar. Tiene manos. Pero si se da la vuelta y mueve una pieza por su cuenta, el tablero real y el que lleva en la cabeza dejan de ser el mismo, y a partir de ahí todo lo que diga estará muy bien pensado para otra partida.
+
+Conectar dos agentes de código es ese problema con archivos.
+
+## Los dos tienen manos
+
+[Pi](https://pi.dev) es un agente: tiene herramientas, pide permiso, guarda el historial. `agy`, el CLI de Antigravity, también es un agente y también tiene herramientas. Yo quería los modelos de Antigravity dentro de Pi, sin perder las aprobaciones ni el historial de Pi.
+
+`agy` habla ACP, el protocolo con el que un editor conversa con un agente.<Note>_Agent Client Protocol_. Son mensajes JSON-RPC por la entrada y la salida estándar del proceso.</Note> En [un turno normal de ACP](https://agentclientprotocol.com/protocol/prompt-turn) el agente pide permiso, ejecuta la herramienta él mismo e informa cómo le fue. Para un editor está muy bien. Para otro agente significa que alguien está moviendo piezas en su tablero.
+
+Si `agy` edita un archivo por su lado, Pi no lo aprobó, no lo tiene en el historial y no lo puede deshacer. Así que [pi-antigravity-native](https://github.com/roddcode/pi-antigravity-native) le rechaza todos los permisos. El modelo escribe lo que quiere hacer, Pi lo hace y en el siguiente mensaje le cuenta qué pasó.
+
+## Colgar y volver a llamar
+
+Queda una decisión que parece menor: qué hace el maestro mientras le mueven la pieza.
+
+Puede quedarse en línea. El turno sigue abierto, Pi corre la herramienta y el resultado entra por la misma llamada. Es lo más parecido a una función normal, y se rompe con lo normal: una suite de pruebas que tarda seis minutos, o una persona que se fue a almorzar antes de aprobar un comando. Del otro lado hay alguien con el teléfono en la oreja y un límite de tiempo.
+
+La otra opción es colgar. El modelo dice qué quiere, el puente cierra el turno, Pi se toma lo que haga falta y después abre un turno nuevo con el resultado. Nadie espera a nadie. Elegí esa.
+
+Colgar tiene su precio. En cada llamada hay que volver a presentarse, y hacerlo mal [me costó toda la caché de Gemini](/writing/gemini-prompt-cache-cancelled-turn).
+
+## Una jugada por llamada
+
+El otro precio lo encontré contando. Revisé mi historial local: 3 287 turnos con herramientas a través de `agy`, y en ninguno el modelo había pedido más de una. Con otros modelos, en la misma máquina, pasaba en 2 876 de 21 388.
+
+No era timidez del modelo. El puente cortaba la comunicación al escuchar la primera jugada.
+
+Ahora el modelo sabe que puede pedir varias cosas si no dependen entre sí, y el puente espera 250 milisegundos por si viene otra. Pi las corre y le devuelve todos los resultados juntos. Con cuatro archivos por leer:
+
+|        | Una por respuesta | Varias por respuesta |
+| ------ | ----------------- | -------------------- |
+| Turnos | 5                 | 2                    |
+| Tiempo | 9,1 s             | 4,2 s                |
+
+Es una medición con `claude-sonnet-5-5` y `agy 1.6.4` en Windows. «Si no dependen entre sí» es la parte delicada: leer cuatro archivos a la vez está bien, y editar uno mientras corres sus pruebas es pedir dos jugadas sin mirar la respuesta a la primera.
+
+## Lo que se dice y lo que se ordena
+
+El último malentendido fue el más tonto. Si escribías `/usage` al empezar un mensaje en una sesión ya abierta, el modelo nunca lo veía. `agy` lo tomaba como una orden para él, porque en su terminal esa barra es un comando.
+
+Tú le estabas preguntando algo al maestro y el árbitro creyó que le hablabas a él.
+
+ACP permite mandar un texto como un recurso adjunto, con su tipo y todo, en lugar de como texto suelto. Por ese camino los mismos bytes llegaron al modelo sin que nadie los obedeciera. No hubo que escapar la barra ni esconder un carácter invisible delante.
+
+## Quién manda
+
+Se suele pensar en conectar agentes como en sumar capacidades. Lo que más trabajo me dio fue restar. `agy` puede leer archivos, correr comandos y editar, y casi todo el puente existe para que no lo haga.
+
+Antes de conectar dos agentes contestaría una pregunta por escrito: cuando los dos sepan hacer lo mismo, ¿cuál lo hace? Si la respuesta es «depende», hay dos tableros. El diseño completo está en [cómo funciona](https://github.com/roddcode/pi-antigravity-native/blob/main/docs/HOW-IT-WORKS.md), y las mediciones, en el [registro de compatibilidad](https://github.com/roddcode/pi-antigravity-native/blob/main/docs/COMPATIBILITY.md).

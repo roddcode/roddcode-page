@@ -32,6 +32,8 @@ export const PATH = [
   "network-asymmetry",
   "four-queries-are-not-one-moment",
   "db-fat-llm-light",
+  "two-agents-one-tool-call",
+  "gemini-prompt-cache-cancelled-turn",
   "fourth-time-fsm-library",
   "sixteen-numbers",
   "ai-answers-too-well",

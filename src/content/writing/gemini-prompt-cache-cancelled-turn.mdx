@@ -1,0 +1,66 @@
+---
+title: "Cancelling early cost me the whole prompt cache"
+date: "2027-01-12"
+summary: "I cut every Gemini turn short as soon as it asked for a tool. It saved milliseconds and paid for the entire prompt, again and again."
+themes: [ai, agents, performance, caching]
+kind: note
+---
+
+There's a café where they write your usual order down in a notebook. They write it down when you pay. You're in a hurry, so the moment they serve you, you grab the coffee and run.
+
+The next morning they ask if it's your first time.
+
+My bridge between Pi and Antigravity was doing that to Gemini. In a four-turn task it sent 135,331 uncached input tokens. With the same task, and waiting for the first turn to close, it sent 40,309.
+
+## Why it was running
+
+[pi-antigravity-native](https://github.com/roddcode/pi-antigravity-native) connects the Pi coding agent to `agy`, the official Antigravity CLI. The model lives in `agy`. Pi runs the tools.
+
+When Gemini asks to read a file, `agy` has nothing useful left to do in that turn. So the bridge sent `session/cancel` as soon as the call was complete, ran the tool in Pi and came back with the result. It was fast and the answers were right. Nothing on screen said anything was wrong.
+
+A number said so, but you have to go looking for it.
+
+## A zero that keeps coming back
+
+A model doesn't remember the conversation: you send it the whole thing on every turn. Prompt caching exists so the beginning, which is always the same, doesn't have to be processed again. Each response reports how many tokens it read from there.
+
+I set up a prompt of about 35,000 tokens with one tool per turn and ran it both ways.
+
+| Turn | Cancelling the first one | Letting it finish        |
+| ---- | ------------------------ | ------------------------ |
+| 2    | 0 cached                 | 33,239 cached, 2,299 new |
+| 3    | 0 cached                 | 33,489 cached, 2,150 new |
+
+The prefix was identical. The only difference was how the first turn had said goodbye.
+
+On `agy 1.6.4`, a Gemini session starts using the cache after one of its turns ends on its own.<Note>This is what I measured, not something Google documents. With `agy 1.6.5` I checked turns 2 and 3 again in Gentle Shell: 92% and 93% of the prompt came from the cache.</Note> If the first turn ends in a tool call and you cancel it, the second one ends in a tool call too and you cancel that as well. A coding agent can spend a whole afternoon like this, asking for tools without ever closing a turn.
+
+## A hundred and forty-five milliseconds
+
+The fix was to stay and pay, and only the first time.
+
+```typescript
+// Once a turn has ended on its own, the rest are cancelled as usual.
+const settleMs = lease.turnCompleted ? 0 : config.settleMs;
+```
+
+On the first turn, the bridge sees the complete call and waits for `agy` to close. In the test that took about 145 milliseconds. If the model keeps talking, or two seconds go by, it cancels as before. No tool runs during the wait, so there's no risk of executing something halfway.
+
+Then I repeated the four-turn task inside Gentle Shell: read, read, run a command and answer.
+
+|                     | Before  | After  |
+| ------------------- | ------- | ------ |
+| Uncached input      | 135,331 | 40,309 |
+| Read from the cache | 0       | 95,470 |
+
+That's 70% less uncached input. It's a single run, on Windows, with `gemini-4-neon`. It doesn't promise the same on your bill, which depends on how you're charged. With Claude, on the same path, nothing changed: it was already using the cache before I touched the code.
+
+## Where to look in yours
+
+If you're building an agent, log two numbers per turn: new input tokens and tokens read from the cache. The total alone won't help, because it comes out the same in both cases.
+
+A zero on the first turn is normal. If the second and third are still at zero, first check whether something changes at the start of the prompt: a date, an identifier, the order of the tools. If the start is identical byte for byte, look at how the previous turn ended. That second question was the one I was missing.
+
+The conditions of every measurement are in the [compatibility record](https://github.com/roddcode/pi-antigravity-native/blob/main/docs/COMPATIBILITY.md).
+
+What I find hardest to accept about this bug is that it was an optimization. Somebody had thought it through, it worked, and it did exactly what it said. That somebody was me, and on every new turn I walked up to the counter and introduced myself again.

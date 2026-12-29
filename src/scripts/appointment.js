@@ -411,7 +411,8 @@ onHour(
     open = false;
     seen.disconnect();
     // Nobody loses a result they are still reading.
-    if (playback?.progress() < 1) {
+    // Whoever plays it again in the meantime gets the same courtesy.
+    while (playback?.progress() < 1) {
       await playback.then();
       await new Promise((done) => setTimeout(done, 4000));
     }

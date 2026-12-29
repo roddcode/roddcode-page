@@ -555,7 +555,57 @@ function chestnut({ cols, rows }, p, t) {
   };
 }
 
+/** Four turns. Once the first one is let finish, the rest are mostly known. */
+function remembered({ cols, rows }, p, t) {
+  const left = Math.round(cols * 0.1),
+    width = Math.round(cols * 0.8),
+    step = rows * 0.225,
+    thick = Math.round(rows * 0.13),
+    top = Math.round((rows - step * 3 - thick) / 2);
+  return (x, y) => {
+    const u = (x - left) / width;
+    if (u < 0 || u > 1) return 0;
+    for (let i = 0; i < 4; i++) {
+      const v = y - Math.round(top + step * i);
+      if (v < 0 || v >= thick) continue;
+      const long = 0.7 + i * 0.1;
+      if (u > long) return 0;
+      // What still has to be read again retreats to the end of the bar.
+      const known = i ? soft(clamp(p * 2.2 - i * 0.35)) * (long - 0.09) : 0;
+      if (u < known) return v && v < thick - 1 ? 0.7 : 1.7;
+      return 4.3 + 0.4 * Math.sin(t * 2 - u * 9);
+    }
+    return 0;
+  };
+}
+
+/** Somebody calls the knight's move and somebody else makes it. */
+function knight(b, p, t) {
+  const at = cell(b, 6, 4),
+    one = clamp(p * 1.8),
+    two = clamp(p * 1.8 - 0.8);
+  const px = 1 + soft(two),
+    py = 3 - 2 * soft(one),
+    s = Math.floor(Math.min(b.cols / 6, b.rows / 4)),
+    x0 = Math.floor((b.cols - s * 6) / 2),
+    y0 = Math.floor((b.rows - s * 4) / 2),
+    cx = x0 + (px + 0.5) * s,
+    cy = y0 + (py + 0.5) * s;
+  return (x, y) => {
+    const c = at(x, y);
+    if (!c.inside) return 0;
+    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+    if (d < s * 0.34) return 5;
+    // The square that was named waits for the piece.
+    if (c.i === 2 && c.j === 1)
+      return 2.6 + 0.9 * Math.sin(t * 2.4) * (1 - two);
+    return (c.i + c.j) % 2 ? 1.6 : 0.35;
+  };
+}
+
 const scenes = {
+  "gemini-prompt-cache-cancelled-turn": remembered,
+  "two-agents-one-tool-call": knight,
   "compiling-is-not-evidence": returned,
   "a-payment-notification-is-not-a-payment": pairs,
   "four-queries-are-not-one-moment": panorama,

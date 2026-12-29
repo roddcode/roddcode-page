@@ -5,10 +5,11 @@ import { readdirSync, readFileSync } from "node:fs";
 const HOUR = 15 * 3600000;
 
 /** SITE_DATE=2027-02-01 pnpm build makes the site of that day. */
-const today = () =>
-  process.env.SITE_DATE
-    ? new Date(`${process.env.SITE_DATE}T23:59:59Z`)
-    : new Date();
+const built = process.env.SITE_DATE
+  ? new Date(`${process.env.SITE_DATE}T23:59:59Z`)
+  : new Date();
+// One clock for the whole build: an article is out on every page or on none.
+const today = () => built;
 
 export const isOut = (date, now = today()) =>
   new Date(date).getTime() + HOUR <= now.getTime();
