@@ -632,7 +632,40 @@ function soup({ cols, rows }, p, t) {
   };
 }
 
+/** A class of desks. One raised hand is lit, and its twin has left the room. */
+function classroom(b, p, t) {
+  const nx = 7,
+    ny = 4,
+    at = cell(b, nx, ny),
+    s = Math.floor(Math.min(b.cols / nx, b.rows / ny)),
+    x0 = Math.floor((b.cols - s * nx) / 2),
+    y0 = Math.floor((b.rows - s * ny) / 2),
+    // Out through the right edge, and back when the piece is over.
+    out = soft(clamp(p * 1.6)) * s * 2.2;
+  const head = (x, y, i, j, dx = 0) =>
+    Math.hypot(
+      x + 0.5 - (x0 + (i + 0.5) * s + dx),
+      y + 0.5 - (y0 + (j + 0.5) * s),
+    ) /
+    (s * 0.33);
+  const alone = clamp(p * 2 - 0.9);
+  return (x, y) => {
+    const twin = head(x, y, 5, 2, out);
+    if (twin < 1) return 4.8 * (1 - 0.72 * clamp(p * 1.6));
+    const here = head(x, y, 2, 1);
+    if (here < 1) return 4.8;
+    if (here < 1.9)
+      return alone * (1.9 - here) * (3.4 + 0.5 * Math.sin(t * 2.2));
+    const empty = head(x, y, 5, 2);
+    if (empty < 1) return empty > 0.8 ? 1.6 : 0;
+    const c = at(x, y);
+    if (!c.inside) return 0;
+    return head(x, y, c.i, c.j) < 1 ? 1.35 : 0;
+  };
+}
+
 const scenes = {
+  "unique-because-i-set-the-other-one-aside": classroom,
   "my-simulator-was-green-and-proved-nothing": soup,
   "gemini-prompt-cache-cancelled-turn": remembered,
   "two-agents-one-tool-call": knight,

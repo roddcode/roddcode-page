@@ -1,0 +1,89 @@
+---
+title: "It was unique because I had set the other one aside"
+date: "2027-02-09"
+summary: "There are two Daniels in the class. One is at the nurse's office when they ask whose jacket this is."
+themes: [payments, sql, python, testing]
+kind: note
+---
+
+There's a knock on the classroom door. It's the woman from the front desk, holding a blue jacket.
+
+“Somebody left it in the yard. It says Daniel.”
+
+The teacher asks who Daniel is. A hand goes up. Just one. Case closed: the boy gets the jacket, it comes down to his knees, and he says nothing, because it's a very nice jacket.
+
+Ten minutes later the other Daniel comes back from the nurse. He's cold.
+
+My payments program was handing out jackets like that.
+
+## Two alerts with the same reference
+
+[payment-reconciliation](https://github.com/roddcode/payment-reconciliation) takes alerts from Yape, a Peruvian payment app, and rows from a bank statement, and looks for the row that goes with each alert. When both carry the same reference and the same amount, and nobody else is using that reference, it calls them a pair. Everything rests on the “nobody else”.
+
+Now look at this case. Everything is for S/ 10.00 and everything carries the same reference.
+
+|        | Alert | Bank row                           |
+| ------ | ----- | ---------------------------------- |
+| First  | 23:55 | doesn't say which wallet it's from |
+| Second | 00:05 | 00:05, Yape                        |
+
+The first row can't confirm anything, because there's no telling where it came from. The program sets it aside along with its alert, for a person to look at. Very sensible so far.
+
+Then it carried on with what was left: one alert, one row, the same reference. It counted the raised hands. One.
+
+Confirmed.
+
+The other one hadn't vanished. I had sent him to the nurse myself, a few lines earlier.
+
+## The order of two lines
+
+Simplified, the program did this:
+
+```python
+pending = [a for a in alerts if a not in set_aside]
+repeated = references_seen_twice(pending)
+```
+
+And now it does this:
+
+```python
+repeated = references_seen_twice(alerts)
+pending = [a for a in alerts if a not in set_aside]
+```
+
+They're the same two lines. First you take the register, then you send someone to the nurse.<Note>The real change is in [commit `4018a53`](https://github.com/roddcode/payment-reconciliation/commit/4018a53). It counts the rows too, and covers a stranger case: setting an alert aside could split the group in two, with one Daniel in each half.</Note>
+
+What bothers me is that neither version looks wrong. Dropping what's doubtful and working with what's clean sounds like a good habit. It nearly always is, until you have a question about the whole group and you put it to whoever is left.
+
+To see how often it happened, I made up 100,000 small groups at random and gave them to both versions. The old one confirmed 7,696 payments, and in 102 of them the reference was repeated within the group. The new one confirmed 7,594: that's 102 fewer, and none with a repeated reference. The groups were built to trip it up, so the number doesn't tell you how often it would happen in a shop. It tells you that it did happen.
+
+## It happens in SQL too
+
+You don't need a bank for this. You want to join two systems by email and, to be on the safe side, you only use the addresses that appear once:
+
+```sql
+SELECT email
+FROM customers
+WHERE active
+GROUP BY email
+HAVING count(*) = 1;
+```
+
+`WHERE` runs before `GROUP BY`. That query doesn't return the unique addresses. It returns the ones that are unique among active customers, and in slips the person with one open account and one closed one, same address, different history. If the first thing is what you wanted, the filter goes after the count:
+
+```sql
+SELECT email
+FROM customers
+GROUP BY email
+HAVING count(*) = 1 AND bool_and(active);
+```
+
+`bool_and` is PostgreSQL. Other databases spell it differently, but the question is the same: unique among whom?
+
+## Among whom
+
+I had to answer it too. My program doesn't look for a repeated reference through all of history, because a reference can come around again another month. It looks within the group of alerts and rows that sit close together, fifteen minutes apart at most when there's a time to go by. If the second copy turns up twenty minutes later and nothing links it to the first, the program confirms. That's a decision, it's in [the specification](https://github.com/roddcode/payment-reconciliation/blob/main/docs/SPEC.md), and you can argue with it.
+
+You couldn't argue with the old behaviour, because nobody had decided it. The group was whoever happened to be left.
+
+At the school they fixed it with a marker pen. The label now says “Daniel R.”. There are two Daniel R.s, but one of them is in another class.

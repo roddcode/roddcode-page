@@ -18,8 +18,11 @@ const pages = [
 
 rmSync("public/social", { recursive: true, force: true });
 const browser = await chromium.launch({ channel: "chrome" });
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const path of pages) {
+  // One tab per picture: Chrome crashed when a single one drew them all.
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+  });
   const response = await page.goto(`${origin}/social/${path}`);
   if (!response.ok()) throw new Error(`${path}: ${response.status()}`);
   await page.addStyleTag({
@@ -31,6 +34,7 @@ for (const path of pages) {
   const file = `public/social/${path}.png`;
   mkdirSync(dirname(file), { recursive: true });
   await page.screenshot({ path: file });
+  await page.close();
 }
 await browser.close();
 console.log(`${pages.length} pictures in public/social`);

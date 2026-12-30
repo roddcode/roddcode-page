@@ -1,0 +1,86 @@
+---
+title: "Era único porque aparté al otro"
+summary: "En el salón hay dos Danieles. Uno está en la enfermería cuando preguntan de quién es la casaca."
+---
+
+Tocan la puerta del salón. Es la señora de la entrada, con una casaca azul en la mano.
+
+«La dejaron en el patio. Dice Daniel».
+
+La profesora pregunta quién es Daniel. Se levanta una mano. Una sola. Caso cerrado: el niño recibe la casaca, le llega a las rodillas y no dice nada, porque es una casaca muy bonita.
+
+A los diez minutos vuelve de la enfermería el otro Daniel. Tiene frío.
+
+Mi programa de pagos repartía casacas así.
+
+## Dos avisos con la misma referencia
+
+[payment-reconciliation](https://github.com/roddcode/payment-reconciliation) recibe avisos de Yape y filas del estado de cuenta, y busca qué aviso corresponde a cada fila. Cuando los dos traen la misma referencia, el mismo monto y nadie más la usa, los da por pareja. Lo de «nadie más» es lo que sostiene todo.
+
+Ahora mira este caso. Todo es de S/ 10.00 y todo trae la misma referencia.
+
+|         | Aviso | Fila del banco              |
+| ------- | ----- | --------------------------- |
+| Primero | 23:55 | no dice de qué billetera es |
+| Segundo | 00:05 | 00:05, Yape                 |
+
+La primera fila no sirve para confirmar nada, porque no se sabe de dónde viene. El programa la separa junto con su aviso, para que los mire una persona. Hasta ahí, muy prudente.
+
+Después seguía con lo que quedaba: un aviso, una fila, la misma referencia. Contaba las manos levantadas. Una.
+
+Confirmado.
+
+El otro no había desaparecido. Lo había mandado yo a la enfermería, unas líneas más arriba.
+
+## El orden de dos líneas
+
+Simplificado, el programa hacía esto:
+
+```python
+pending = [a for a in alerts if a not in set_aside]
+repeated = references_seen_twice(pending)
+```
+
+Y ahora hace esto:
+
+```python
+repeated = references_seen_twice(alerts)
+pending = [a for a in alerts if a not in set_aside]
+```
+
+Son las mismas dos líneas. Primero se pasa lista y después se manda a alguien a la enfermería.<Note>El cambio real está en [el commit `4018a53`](https://github.com/roddcode/payment-reconciliation/commit/4018a53). También cuenta las filas, y cubre un caso más raro: apartar un aviso podía partir el grupo en dos, con un Daniel en cada mitad.</Note>
+
+Lo que me molesta es que ninguna de las dos versiones se ve mal. Descartar lo dudoso y trabajar con lo limpio suena a buena costumbre. Y casi siempre lo es, hasta que haces una pregunta sobre el grupo completo y se la haces a los que quedaron.
+
+Para saber cuántas veces pasaba, inventé 100 000 grupos pequeños al azar y se los di a las dos versiones. La vieja confirmó 7 696 pagos, y en 102 la referencia estaba repetida en su grupo. La nueva confirmó 7 594: son 102 menos, y ninguno con la referencia repetida. Los grupos estaban hechos para tropezar, así que ese número no dice qué tan seguido pasaría en una tienda. Dice que pasaba.
+
+## También pasa en SQL
+
+No hace falta un banco. Quieres unir dos sistemas por correo y, para no equivocarte, usas solo los correos que aparecen una vez:
+
+```sql
+SELECT email
+FROM customers
+WHERE active
+GROUP BY email
+HAVING count(*) = 1;
+```
+
+El `WHERE` corre antes que el `GROUP BY`. Esa consulta no devuelve los correos únicos. Devuelve los que son únicos entre los activos, y ahí se cuela el de una persona que tiene una cuenta activa y otra cerrada, con el mismo correo y otra historia. Si lo que querías era lo primero, el filtro va después de contar:
+
+```sql
+SELECT email
+FROM customers
+GROUP BY email
+HAVING count(*) = 1 AND bool_and(active);
+```
+
+`bool_and` es de PostgreSQL. En otras bases se escribe distinto, pero la pregunta es la misma: ¿único entre quiénes?
+
+## Entre quiénes
+
+Yo también tuve que contestarla. Mi programa no busca la referencia repetida en toda la historia, porque una referencia puede volver a usarse otro mes. La busca en el grupo de avisos y filas que están cerca en el tiempo, a quince minutos como mucho cuando hay hora. Si la segunda copia aparece veinte minutos después y nada la une con la primera, la confirma. Es una decisión, está en [la especificación](https://github.com/roddcode/payment-reconciliation/blob/main/docs/SPEC.md) y se puede discutir.
+
+Lo de antes no se podía discutir, porque no lo había decidido nadie. El grupo era el que hubiera quedado.
+
+En el colegio lo resolvieron con un plumón. Ahora la etiqueta dice «Daniel R.». Hay dos Daniel R., pero uno es de otro salón.
